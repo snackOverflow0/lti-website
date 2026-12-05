@@ -8,6 +8,21 @@ const srcset = (id) => [480, 800, 1200, 1800].map((w) => `${img(id, w)} ${w}w`).
 const voyageLength = (v) => (v.days ? `${v.days} days` : 'Several sailings');
 const route = (v) => (v.from && v.to ? `${v.from} to ${v.to}` : v.line);
 
+// Prerender same-origin pages when a visitor hovers or starts to click a link (Speculation Rules API).
+const SPECULATION = {
+  prerender: [{
+    where: { and: [
+      { href_matches: '/*' },
+      { not: { href_matches: '/admin' } }, { not: { href_matches: '/admin/*' } },
+      { not: { href_matches: '/review/*' } }, { not: { href_matches: '/api/*' } },
+      { not: { href_matches: '/thanks' } },
+    ] },
+    eagerness: 'moderate',
+  }],
+};
+
+const island = (name, props, fallback, extra = '') => `<div data-island="${name}" data-props="${esc(JSON.stringify(props))}"${extra}>${fallback}</div>`;
+
 const NAV = [
   ['/voyages', 'Voyages'],
   ['/reviews', 'Reviews'],
@@ -17,7 +32,7 @@ const NAV = [
   ['/contact', 'Contact'],
 ];
 
-function layout({ title, description, body, active = '', base = '', bodyClass = '' }) {
+function layout({ title, description, body, active = '', base = '', bodyClass = '', head = '' }) {
   const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Luxury river and ocean cruises, Gainesville FL`;
   const desc = description || 'Viking river, ocean and expedition voyages planned by Virtuoso advisors in Gainesville, Florida since 1981.';
   const nav = NAV.map(([href, label]) => `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${label}</a>`).join('');
@@ -37,17 +52,24 @@ function layout({ title, description, body, active = '', base = '', bodyClass = 
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0B1F3A">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Instrument+Sans:wght@400..600&display=swap">
-<link rel="stylesheet" href="/css/site.css?v=1">
+<link rel="stylesheet" href="/css/site.css?v=2">
+<link rel="stylesheet" href="/js/islands/islands.css?v=2">
+<link rel="expect" href="#main" blocking="render">
+${head}
+<script type="speculationrules">${JSON.stringify(SPECULATION)}</script>
+<script type="module" src="/js/islands/main.js?v=2"></script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body class="${bodyClass}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="masthead">
+  <div class="masthead__bar">
   <div class="wrap masthead__row">
     <a class="wordmark" href="/" aria-label="${esc(site.name)} home">
       <img src="/img/mark.svg" alt="" width="34" height="34">
@@ -58,11 +80,10 @@ function layout({ title, description, body, active = '', base = '', bodyClass = 
       <a class="phone" href="tel:${site.phoneHref}">${esc(site.phone)}</a>
       <a class="btn btn--light" href="/contact">Plan a voyage</a>
     </div>
-    <details class="menu">
-      <summary aria-label="Menu"><span></span><span></span></summary>
-      <nav class="menu__panel" aria-label="Mobile">${nav}<a href="tel:${site.phoneHref}">Call ${esc(site.phone)}</a></nav>
-    </details>
+    <button class="menu-btn" type="button" commandfor="mobile-menu" command="toggle-popover" aria-label="Menu"><span></span><span></span></button>
   </div>
+  </div>
+  <nav id="mobile-menu" class="menu__panel" popover aria-label="Mobile">${nav}<a href="tel:${site.phoneHref}">Call ${esc(site.phone)}</a></nav>
 </header>
 <main id="main">
 ${body}
@@ -88,7 +109,7 @@ ${body}
     </div>
   </div>
 </footer>
-<script src="/js/site.js?v=1" defer></script>
+<script src="/js/site.js?v=2" defer></script>
 </body>
 </html>`;
 }
@@ -127,10 +148,10 @@ function heroRoute() {
 function voyageCard(v, size = '') {
   return `<article class="voyage ${size}">
     <a href="/voyages/${v.slug}" class="voyage__link">
-      <div class="voyage__img"><img src="${img(v.image, 900)}" srcset="${srcset(v.image)}" sizes="(max-width: 760px) 100vw, 50vw" alt="${esc(v.imageAlt)}" loading="lazy"></div>
+      <div class="voyage__img" style="view-transition-name: vimg-${v.slug}"><img src="${img(v.image, 900)}" width="900" height="675" srcset="${srcset(v.image)}" sizes="(max-width: 760px) 100vw, 50vw" alt="${esc(v.imageAlt)}" loading="lazy"></div>
       <div class="voyage__text">
         <p class="voyage__meta">${esc(v.type)} cruise<span>${esc(voyageLength(v))}</span></p>
-        <h3>${esc(v.title)}</h3>
+        <h3 style="view-transition-name: vtitle-${v.slug}">${esc(v.title)}</h3>
         <p class="voyage__route">${esc(route(v))}</p>
         <p class="voyage__sum">${esc(v.summary)}</p>
       </div>
@@ -166,14 +187,14 @@ function inquiryForm({ base, voyage = '', heading = 'Tell us about your voyage',
     <input type="hidden" name="_next" value="${esc(base)}/thanks">
     <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <input type="hidden" name="source" value="luxurytravelinstitute website">
-    <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" required autocomplete="name"></div>
+    <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" required autocomplete="name" data-error="f-name-err"><p id="f-name-err" class="error-msg"><span role="img" aria-label="Error">!</span> Enter your name so your advisor knows who to reply to.</p></div>
     <div class="field-row">
-      <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email"></div>
+      <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email" data-error="f-email-err"><p id="f-email-err" class="error-msg"><span role="img" aria-label="Error">!</span> Enter an email address in the format you@example.com.</p></div>
       <div class="field"><label for="f-phone">Phone <span class="opt">optional</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
     </div>
     <div class="field-row">
       <div class="field"><label for="f-voyage">Voyage you're considering</label>
-        <select id="f-voyage" name="cruiseType">${options.map((o) => `<option${o === voyage ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
+        <select id="f-voyage" name="cruiseType" class="brand-select"><button type="button"><selectedcontent></selectedcontent></button>${options.map((o) => `<option${o === voyage ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
       <div class="field"><label for="f-when">When you'd like to travel</label><input id="f-when" name="departure" placeholder="e.g. Fall 2027"></div>
     </div>
     <div class="field"><label for="f-msg">Anything we should know <span class="opt">optional</span></label><textarea id="f-msg" name="message" rows="4" placeholder="Who's traveling, cabin preferences, celebrations…"></textarea></div>
@@ -184,6 +205,14 @@ function inquiryForm({ base, voyage = '', heading = 'Tell us about your voyage',
 }
 
 // ---------- pages ----------
+
+const REASONS = [
+  { title: 'Virtuoso perks', text: 'LTI belongs to Virtuoso, a network that accepts fewer than 1% of travel agencies. That membership brings amenities like onboard credits and a dedicated onboard host on qualifying sailings.' },
+  { title: 'One person, start to finish', text: "Your advisor picks the sailing and cabin with you, arranges flights and travel protection, and checks in before you leave and after you're home." },
+  { title: "A back office that's awake", text: "Our 24-hour back office watches your flights and rebooks if an airline cancels, so a delay in Frankfurt doesn't cost you a day on the river." },
+];
+const HERO_TITLE = "Europe's great rivers, planned by an advisor who knows them.";
+const RIBBON_PORTS = ['Amsterdam', 'Cologne', 'Koblenz', 'Rüdesheim', 'Heidelberg', 'Strasbourg', 'Basel', 'Würzburg', 'Nuremberg', 'Passau', 'Melk', 'Vienna', 'Bratislava', 'Budapest', 'Avignon', 'Lyon'];
 
 function home({ base, reviews }) {
   const featured = voyages.filter((v) => v.featured);
@@ -201,7 +230,7 @@ function home({ base, reviews }) {
   <img class="hero__img" src="${img('photo-1692110899409-21f6d94c1d25', 1800)}" srcset="${srcset('photo-1692110899409-21f6d94c1d25')}" sizes="100vw" alt="" fetchpriority="high">
   <div class="wrap hero__grid">
     <div class="hero__copy">
-      <h1>Europe's great rivers, planned by an advisor who knows them.</h1>
+      ${island('HeroTitle', { text: HERO_TITLE }, `<h1 class="hero-title">${esc(HERO_TITLE)}</h1>`, ' class="hero__title"')}
       <p>Luxury Travel Institute has arranged journeys from Gainesville, Florida since ${site.founded}. We specialize in Viking river, ocean and expedition voyages, and as a Virtuoso member we add perks you won't get booking on your own.</p>
       <div class="hero__cta"><a class="btn btn--light" href="/contact">Plan a voyage</a><a class="btn btn--ghost" href="/voyages">Browse voyages</a></div>
     </div>
@@ -209,18 +238,20 @@ function home({ base, reviews }) {
   </div>
 </section>
 
-<section class="band">
+<section class="ribbon" aria-label="Ports along our river voyages">
+  ${island('PortsRibbon', { ports: RIBBON_PORTS }, `<p class="ribbon__static">${RIBBON_PORTS.map(esc).join(' <span aria-hidden="true">&#10022;</span> ')}</p>`)}
+</section>
+
+<section class="band band--navy reasons-band">
   <div class="wrap">
     <h2 class="section-title">What an LTI advisor does for you</h2>
-    <div class="three">
-      <div><h3>Virtuoso perks</h3><p>LTI belongs to Virtuoso, a network that accepts fewer than 1% of travel agencies. That membership brings amenities like onboard credits and a dedicated onboard host on qualifying sailings.</p></div>
-      <div><h3>One person, start to finish</h3><p>Your advisor picks the sailing and cabin with you, arranges flights and travel protection, and checks in before you leave and after you're home.</p></div>
-      <div><h3>A back office that's awake</h3><p>Our 24-hour back office watches your flights and rebooks if an airline cancels, so a delay in Frankfurt doesn't cost you a day on the river.</p></div>
+    <div class="reasons">
+      ${REASONS.map((r) => island('Spotlight', r, `<div class="reason reason--ssr"><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p></div>`)).join('')}
     </div>
   </div>
 </section>
 
-<section class="band band--navy">
+<section class="band">
   <div class="wrap">
     <div class="section-head"><h2>Voyages we book most</h2><a class="more" href="/voyages">All voyages</a></div>
     <div class="featured">
@@ -245,7 +276,8 @@ ${reviewBlock}
   </div>
 </section>
 
-<section class="band band--fog" id="plan">
+<section class="band band--navy plan-band" id="plan">
+  ${island('RiverWaves', {}, '', ' class="plan-band__waves" data-lazy="true" aria-hidden="true"')}
   <div class="wrap plan">
     <div class="plan__copy">
       <h2>Start with a conversation</h2>
@@ -285,10 +317,10 @@ function voyagePage({ base, v, ltiBase }) {
   const full = v.ltiShareToken ? `<p><a class="btn btn--outline" href="${esc(ltiBase)}/itinerary.html#${esc(v.ltiShareToken)}" target="_blank" rel="noopener">Day-by-day itinerary</a></p>` : '';
   const body = `
 <section class="voyage-hero">
-  <img src="${img(v.image, 1800)}" srcset="${srcset(v.image)}" sizes="100vw" alt="${esc(v.imageAlt)}">
+  <img src="${img(v.image, 1800)}" srcset="${srcset(v.image)}" sizes="100vw" alt="${esc(v.imageAlt)}" fetchpriority="high" width="1800" height="1200" style="view-transition-name: vimg-${v.slug}">
   <div class="wrap voyage-hero__text">
     <p class="crumbs"><a href="/voyages">Voyages</a></p>
-    <h1>${esc(v.title)}</h1>
+    <h1 style="view-transition-name: vtitle-${v.slug}">${esc(v.title)}</h1>
     <p>${esc(v.line)}<br>${esc(voyageLength(v))}${v.from ? `, ${esc(route(v))}` : ''}</p>
   </div>
 </section>
@@ -304,7 +336,7 @@ function voyagePage({ base, v, ltiBase }) {
   </div>
 </section>
 ${others.length ? `<section class="band band--fog"><div class="wrap"><h2 class="section-title">Similar voyages</h2><div class="grid-voyages grid-voyages--two">${others.map((o) => voyageCard(o)).join('')}</div></div></section>` : ''}`;
-  return layout({ title: v.title, description: v.summary, body, active: '/voyages', base });
+  return layout({ title: v.title, description: v.summary, body, active: '/voyages', base, head: `<link rel="preload" as="image" href="${img(v.image, 1800)}" imagesrcset="${srcset(v.image)}" imagesizes="100vw" fetchpriority="high">` });
 }
 
 function aboutPage({ base }) {

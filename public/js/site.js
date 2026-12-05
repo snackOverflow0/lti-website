@@ -45,3 +45,48 @@ document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('clic
   catch { const i = document.querySelector('[data-select]'); i.select(); b.textContent = 'Press Ctrl+C to copy'; }
 }));
 document.querySelectorAll('[data-select]').forEach((i) => i.addEventListener('focus', () => i.select()));
+
+// Form errors after interaction (Modern Web Guidance: validate-input-after-interaction).
+// CSS shows the message with :user-invalid; this keeps aria-invalid and aria-describedby in step
+// and announces a new error once, politely.
+(() => {
+  if (!document.querySelector('[data-error]')) return;
+  const linkError = (el, shown) => {
+    const id = el.dataset.error; if (!id) return;
+    const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((x) => x && x !== id);
+    if (shown) ids.push(id);
+    if (ids.length) el.setAttribute('aria-describedby', ids.join(' ')); else el.removeAttribute('aria-describedby');
+  };
+  const announcer = document.createElement('div');
+  announcer.setAttribute('aria-live', 'polite'); announcer.className = 'sr';
+  document.body.append(announcer);
+  let timer, lastField;
+  const spoken = (node) => {
+    const c = node.cloneNode(true);
+    c.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+    c.querySelectorAll('[role="img"][aria-label]').forEach((n) => n.replaceWith(`${n.getAttribute('aria-label')}: `));
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  };
+  const announce = (el) => {
+    const err = document.getElementById(el.dataset.error); if (!err) return;
+    const label = el.labels?.[0] ? `${spoken(el.labels[0])}: ` : '';
+    clearTimeout(timer); announcer.textContent = ''; lastField = el;
+    timer = setTimeout(() => { announcer.textContent = label + spoken(err); }, 500);
+  };
+  const flagged = new WeakSet(), announced = new WeakSet();
+  const sync = (el, say = false) => {
+    if (!el.matches?.('input, select, textarea')) return;
+    if (el.matches(':user-invalid')) {
+      if (say && !announced.has(el) && el.dataset.error) { announce(el); announced.add(el); }
+      el.setAttribute('aria-invalid', 'true'); linkError(el, true); flagged.add(el);
+    } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+      el.setAttribute('aria-invalid', 'false'); linkError(el, false); flagged.delete(el); announced.delete(el);
+      if (lastField === el) { clearTimeout(timer); announcer.textContent = ''; }
+    }
+  };
+  document.querySelectorAll('form input, form select, form textarea').forEach((el) => sync(el));
+  document.addEventListener('blur', (e) => sync(e.target, true), true);
+  document.addEventListener('input', (e) => { if (e.target.hasAttribute?.('aria-invalid')) sync(e.target); });
+  document.addEventListener('change', (e) => sync(e.target, true), true);
+  document.addEventListener('invalid', (e) => { announced.add(e.target); sync(e.target); }, true);
+})();

@@ -3,7 +3,7 @@ services:
     name: lti-website
     runtime: node
     plan: free
-    buildCommand: npm install --omit=dev
+    buildCommand: npm install && npm run build
     startCommand: npm start
     healthCheckPath: /healthz
     autoDeploy: true

@@ -1,0 +1,4 @@
+/* React Bits component styles, bundled into public/js/islands/islands.css */
+@import "./react-bits/CurvedLoop.css";
+@import "./react-bits/SpotlightCard.css";
+@import "./react-bits/Waves.css";
