@@ -1,11 +1,11 @@
 {
   "name": "lti-website",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Luxury Travel Institute public website",
   "main": "server.js",
   "scripts": {
-    "build": "node scripts/brand.mjs",
+    "build": "node scripts/brand.mjs && node scripts/media.mjs && node build.mjs",
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test test/*.test.js"
@@ -15,6 +15,11 @@
   },
   "license": "UNLICENSED",
   "dependencies": {
+    "esbuild": "^0.25.0",
+    "invokers-polyfill": "*",
+    "motion": "^12.23.12",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "sharp": "^0.34.0"
   }
 }

@@ -3,4 +3,6 @@ data/
 .env
 *.log
 .DS_Store
+public/js/islands/
 public/img/brand/
+public/video/

@@ -16,7 +16,9 @@ try {
   const buf = Buffer.from(await res.arrayBuffer());
   const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const logo = processLogo(data, info.width, info.height);
+  const dark = processLogo(data, info.width, info.height, { ink: [16, 31, 60] }); // navy wordmark for white backgrounds
   const raw = () => sharp(logo.data, { raw: { width: logo.width, height: logo.height, channels: 4 } });
+  const rawDark = () => sharp(dark.data, { raw: { width: dark.width, height: dark.height, channels: 4 } });
   mkdirSync(OUT, { recursive: true });
 
   // Header/footer logo for navy backgrounds, 2x for a 56px display height.
@@ -24,6 +26,8 @@ try {
   writeFileSync(`${OUT}/lti-logo-light.webp`, light.data);
   const lightPng = await raw().resize({ height: 112, kernel: 'lanczos3' }).png({ compressionLevel: 9 }).toBuffer();
   writeFileSync(`${OUT}/lti-logo-light.png`, lightPng);
+  writeFileSync(`${OUT}/lti-logo-dark.webp`, await rawDark().resize({ height: 112, kernel: 'lanczos3' }).webp({ quality: 92, alphaQuality: 100, effort: 6 }).toBuffer());
+  writeFileSync(`${OUT}/lti-logo-dark.png`, await rawDark().resize({ height: 112, kernel: 'lanczos3' }).png({ compressionLevel: 9 }).toBuffer());
 
   // Emblem only: favicon and home-screen icon.
   const emblem = await raw().extract({ left: 0, top: 0, width: logo.split, height: logo.height }).png().toBuffer();
