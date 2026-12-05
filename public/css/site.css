@@ -134,7 +134,7 @@ p { margin: 0 0 1em; max-width: 68ch; text-wrap: pretty; }
 }
 
 /* ---------- hero: full-screen video, centred headline, glass search bar ---------- */
-.hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; color: #fff; background: var(--night); overflow: hidden; isolation: isolate; }
+.hero { position: relative; min-height: calc(100svh - var(--announce-h, 0px)); display: grid; grid-template-rows: 1fr auto; color: #fff; background: var(--night); overflow: hidden; isolation: isolate; }
 .hero__media { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(6,20,41,.45) 0%, rgba(6,20,41,.15) 35%, rgba(6,20,41,.25) 65%, rgba(6,20,41,.7) 100%); }
 .hero__content { align-self: center; text-align: center; padding: calc(var(--head-h) + 3rem) 1.25rem 2rem; }
@@ -264,9 +264,10 @@ p { margin: 0 0 1em; max-width: 68ch; text-wrap: pretty; }
   .vcard__media:hover img { transform: scale(1.04); }
 }
 .vcard__body { display: flex; flex-direction: column; gap: .9rem; padding: 1.15rem 1.4rem 1.4rem; flex: 1; }
-.vcard__route { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: 0; padding-bottom: .9rem; border-bottom: 1px solid var(--line); font-size: .93rem; color: var(--muted); max-width: none; }
+.vcard__route { display: flex; align-items: center; gap: .45rem; flex-wrap: nowrap; margin: 0; padding-bottom: .9rem; border-bottom: 1px solid var(--line); font-size: .93rem; color: var(--muted); max-width: none; }
 .vcard__route b { color: var(--ink); font-weight: 600; }
-.vcard__dots { flex: 0 1 34px; min-width: 18px; height: 0; border-top: 2px dotted var(--chart); position: relative; }
+.vcard__route > span:not(.vcard__dots) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.vcard__dots { flex: 0 1 30px; min-width: 10px; height: 0; border-top: 2px dotted var(--chart); position: relative; }
 .vcard__dots::after { content: ""; position: absolute; right: -2px; top: -4px; width: 6px; height: 6px; border-radius: 50%; background: var(--chart); }
 .vcard__ship { margin: 0; font-size: .95rem; color: var(--muted); }
 .vcard__ship b { color: var(--ink); font-weight: 600; }
@@ -476,7 +477,7 @@ input[type="file"] { padding: .55rem; }
 
 
 /* ---------- footer: very dark navy, centred logo, columns of pill links ---------- */
-.footer { background: var(--night); color: rgba(255,255,255,.72); padding: clamp(4rem, 8vw, 6.5rem) 0 2.5rem; font-size: .93rem; }
+.footer { background: var(--night); color: rgba(255,255,255,.72); padding: clamp(4rem, 8vw, 6.5rem) 0 5.5rem; font-size: .93rem; }
 .footer__logo { display: flex; justify-content: center; margin: 0 auto clamp(3rem, 6vw, 4.5rem); }
 .footer__logo img { height: 92px; width: auto; }
 .footer__name { text-align: center; font: 400 1.8rem var(--sans); color: #fff; margin: 0 auto 3rem; }
