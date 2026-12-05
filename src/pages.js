@@ -94,10 +94,6 @@ ${head}
 </head>
 <body class="${bodyClass}" id="top">
 <a class="skip" href="#main">Skip to content</a>
-<div class="announce" data-announce="2027-viking">
-  <p>${ICON.star}<span>2027 Viking river sailings are open.</span> <a href="/contact">Ask an advisor about Virtuoso perks</a></p>
-  <button class="announce__close" type="button" aria-label="Dismiss this message">&times;</button>
-</div>
 <header class="masthead">
   <div class="masthead__bar">
   <div class="masthead__row">

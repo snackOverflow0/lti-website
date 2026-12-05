@@ -1,7 +1,7 @@
 /* Luxury Travel Institute website, v2 (layout after Ponant: white pages, navy night bars,
    full-screen video hero with a glass search bar, pill buttons, centred section heads). */
 :root {
-  --night: #061429;      /* announcement bar, footer */
+  --night: #061429;      /* footer, hero tint */
   --abyss: #0B1F3A;      /* LTI navy: filled pills, header text */
   --harbor: #16365F;
   --ink: #0D1626;        /* body text */
@@ -33,7 +33,7 @@ img, video { max-width: 100%; display: block; }
 a { color: var(--abyss); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { color: var(--harbor); }
 :focus-visible { outline: 2px solid var(--harbor); outline-offset: 3px; }
-.hero :focus-visible, .on-dark :focus-visible, .footer :focus-visible, .announce :focus-visible { outline-color: #fff; }
+.hero :focus-visible, .on-dark :focus-visible, .footer :focus-visible { outline-color: #fff; }
 h1, h2, h3 { font-family: var(--sans); font-weight: 400; line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 .5em; text-wrap: balance; }
 h1 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); }
 h2 { font-size: clamp(2.1rem, 4.2vw, 3.5rem); }
@@ -65,15 +65,6 @@ p { margin: 0 0 1em; max-width: 68ch; text-wrap: pretty; }
 .on-dark .round { border-color: rgba(255,255,255,.8); color: #fff; }
 .on-dark .round:hover { background: #fff; color: var(--ink); }
 .on-dark .round[disabled] { background: transparent; color: #fff; }
-
-/* ---------- announcement bar ---------- */
-.announce { position: relative; background: var(--night); color: #fff; font-size: .9rem; text-align: center; padding: .55rem 3rem; z-index: 21; }
-.announce p { margin: 0 auto; max-width: none; display: flex; align-items: center; justify-content: center; gap: .5rem; flex-wrap: wrap; }
-.announce svg { width: 14px; height: 14px; color: var(--gold); }
-.announce a { color: #fff; font-weight: 500; }
-.announce__close { position: absolute; right: .75rem; top: 50%; translate: 0 -50%; width: 32px; height: 32px; border: 0; background: none; color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; border-radius: 50%; }
-.announce__close:hover { background: rgba(255,255,255,.12); }
-.announce-hidden .announce { display: none; }
 
 /* ---------- header: centred logo; transparent over the home video, white once you scroll ---------- */
 .masthead { position: relative; z-index: 20; --fg: var(--ink); }
@@ -134,7 +125,7 @@ p { margin: 0 0 1em; max-width: 68ch; text-wrap: pretty; }
 }
 
 /* ---------- hero: full-screen video, centred headline, glass search bar ---------- */
-.hero { position: relative; min-height: calc(100svh - var(--announce-h, 0px)); display: grid; grid-template-rows: 1fr auto; color: #fff; background: var(--night); overflow: hidden; isolation: isolate; }
+.hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; color: #fff; background: var(--night); overflow: hidden; isolation: isolate; }
 .hero__media { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(6,20,41,.45) 0%, rgba(6,20,41,.15) 35%, rgba(6,20,41,.25) 65%, rgba(6,20,41,.7) 100%); }
 .hero__content { align-self: center; text-align: center; padding: calc(var(--head-h) + 3rem) 1.25rem 2rem; }

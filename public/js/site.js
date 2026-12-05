@@ -91,20 +91,6 @@ document.querySelectorAll('[data-select]').forEach((i) => i.addEventListener('fo
   document.addEventListener('invalid', (e) => { announced.add(e.target); sync(e.target); }, true);
 })();
 
-// Announcement bar: remembers a dismissal in this browser (storage can be unavailable, so it's optional).
-(() => {
-  const bar = document.querySelector('[data-announce]'); if (!bar) return;
-  const key = `lti-announce-${bar.dataset.announce}`;
-  // The home hero fills the screen below the bar, so it needs the bar's height.
-  const setH = () => document.documentElement.style.setProperty('--announce-h', bar.hidden ? '0px' : `${bar.offsetHeight}px`);
-  try { if (localStorage.getItem(key)) bar.hidden = true; } catch { /* no storage */ }
-  setH(); new ResizeObserver(setH).observe(bar);
-  bar.querySelector('.announce__close')?.addEventListener('click', () => {
-    bar.hidden = true; setH();
-    try { localStorage.setItem(key, '1'); } catch { /* no storage */ }
-  });
-})();
-
 // Hero video: plays only when the visitor hasn't asked for reduced motion, pauses off screen,
 // and has a visible pause/play button (WCAG 2.2.2).
 (() => {
