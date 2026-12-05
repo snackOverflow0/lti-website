@@ -2,6 +2,8 @@
 const site = require('../content/site.json');
 const voyages = require('../content/voyages.json');
 
+// Cache-busting tag for CSS/JS: the deployed commit on Render, otherwise the server start time.
+const V = (process.env.RENDER_GIT_COMMIT || String(Date.now())).slice(0, 10);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const img = (id, w = 1200) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70`;
 const srcset = (id) => [480, 800, 1200, 1800].map((w) => `${img(id, w)} ${w}w`).join(', ');
@@ -58,12 +60,12 @@ function layout({ title, description, body, active = '', base = '', bodyClass = 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Instrument+Sans:wght@400..600&display=swap">
-<link rel="stylesheet" href="/css/site.css?v=2">
-<link rel="stylesheet" href="/js/islands/islands.css?v=2">
+<link rel="stylesheet" href="/css/site.css?v=${V}">
+<link rel="stylesheet" href="/js/islands/islands.css?v=${V}">
 <link rel="expect" href="#main" blocking="render">
 ${head}
 <script type="speculationrules">${JSON.stringify(SPECULATION)}</script>
-<script type="module" src="/js/islands/main.js?v=2"></script>
+<script type="module" src="/js/islands/main.js?v=${V}"></script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body class="${bodyClass}">
@@ -109,7 +111,7 @@ ${body}
     </div>
   </div>
 </footer>
-<script src="/js/site.js?v=2" defer></script>
+<script src="/js/site.js?v=${V}" defer></script>
 </body>
 </html>`;
 }
