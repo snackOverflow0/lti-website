@@ -91,7 +91,9 @@ test('review flow: invite, submit once, moderate, publish', async () => {
   assert.strictEqual(pub.status, 303);
   const wall = await (await fetch(base + '/reviews')).text();
   assert.match(wall, /Flawless/); assert.match(wall, /Verified LTI traveler, Danube Waltz/);
-  assert.match(await (await fetch(base + '/')).text(), /What our travelers say/);
+  const homeHtml = await (await fetch(base + '/')).text();
+  assert.match(homeHtml, /Our travelers share their stories/);
+  assert.match(homeHtml, /Vienna was a dream/);
   assert.doesNotMatch(wall, /b@x\.com/); // client email never public
 });
 
@@ -110,4 +112,32 @@ test('inquiries are logged and validated', async () => {
   assert.strictEqual(ok.status, 200);
   const admin = await (await fetch(base + '/admin', { headers: auth })).text();
   assert.match(admin, /Chris/); assert.match(admin, /&lt;script&gt;/);
+});
+
+test('voyage search filters by region, type and month', async () => {
+  const danube = await (await fetch(base + '/voyages?region=Danube')).text();
+  assert.match(danube, /Danube Waltz/); assert.match(danube, /Grand European Tour/); assert.doesNotMatch(danube, /Lyon &amp; Provence<\/h3>/);
+  const exp = await (await fetch(base + '/voyages?type=Expedition')).text();
+  assert.match(exp, /Antarctic Explorer/); assert.doesNotMatch(exp, /Rhine Getaway<\/h3>/);
+  const none = await (await fetch(base + '/voyages?region=Rhine&type=Expedition')).text();
+  assert.match(none, /No voyages match those choices/);
+  const junk = await (await fetch(base + '/voyages?region=%3Cscript%3E&month=bad')).text();
+  assert.doesNotMatch(junk, /<script>x/); assert.match(junk, /All 9 voyages/);
+  const m = new Date(); m.setUTCMonth(m.getUTCMonth() + 3); const ym = m.toISOString().slice(0, 7);
+  const withMonth = await (await fetch(base + `/voyages?month=${ym}`)).text();
+  assert.match(withMonth, new RegExp(`/voyages/rhine-getaway\\?month=${ym}`));
+  const detail = await (await fetch(base + `/voyages/rhine-getaway?month=${ym}`)).text();
+  assert.match(detail, /id="f-when"[^>]*value="[A-Z][a-z]+ \d{4}"/);
+});
+
+test('static files support byte ranges (Safari video)', async () => {
+  const full = await fetch(base + '/js/site.js');
+  const size = Number(full.headers.get('content-length'));
+  assert.ok(size > 100); assert.strictEqual(full.headers.get('accept-ranges'), 'bytes');
+  const part = await fetch(base + '/js/site.js', { headers: { Range: 'bytes=0-9' } });
+  assert.strictEqual(part.status, 206); assert.strictEqual(part.headers.get('content-range'), `bytes 0-9/${size}`); assert.strictEqual((await part.text()).length, 10);
+  const tail = await fetch(base + '/js/site.js', { headers: { Range: 'bytes=-5' } });
+  assert.strictEqual(tail.status, 206); assert.strictEqual(tail.headers.get('content-range'), `bytes ${size - 5}-${size - 1}/${size}`);
+  const bad = await fetch(base + '/js/site.js', { headers: { Range: `bytes=${size + 10}-` } });
+  assert.strictEqual(bad.status, 416);
 });

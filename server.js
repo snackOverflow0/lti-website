@@ -14,7 +14,7 @@ const LTI_URL = (env.LTI_URL || 'https://traveladvisor.pro').replace(/\/$/, '');
 const AUTO_PUBLISH = env.REVIEWS_AUTO_PUBLISH === 'true';
 const store = createStore(env);
 const PUBLIC = path.join(__dirname, 'public');
-const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4', '.webm': 'video/webm', '.json': 'application/json' };
 
 const SECURITY = {
   'X-Content-Type-Options': 'nosniff',
@@ -74,9 +74,23 @@ function sameOrigin(req) {
 function serveStatic(req, res, pathname) {
   const file = path.normalize(path.join(PUBLIC, pathname));
   if (!file.startsWith(PUBLIC + path.sep)) return false;
-  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return false;
+  let stat; try { stat = fs.statSync(file); } catch { return false; }
+  if (!stat.isFile()) return false;
   const cache = pathname.startsWith('/img/') || req.url.includes('?v=') ? 'public, max-age=604800' : 'public, max-age=300';
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' });
+  const headers = { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', 'Accept-Ranges': 'bytes' };
+  // Byte ranges: Safari won't play <video> without them, and they let browsers seek.
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (m && (m[1] || m[2])) {
+    let start = m[1] ? Number(m[1]) : Math.max(0, stat.size - Number(m[2]));
+    let end = m[1] && m[2] ? Math.min(Number(m[2]), stat.size - 1) : stat.size - 1;
+    if (start > end || start >= stat.size) { res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` }); res.end(); return true; }
+    res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${stat.size}`, 'Content-Length': end - start + 1 });
+    if (req.method === 'HEAD') { res.end(); return true; }
+    fs.createReadStream(file, { start, end }).pipe(res);
+    return true;
+  }
+  res.writeHead(200, { ...headers, 'Content-Length': stat.size });
+  if (req.method === 'HEAD') { res.end(); return true; }
   fs.createReadStream(file).pipe(res);
   return true;
 }
@@ -101,8 +115,11 @@ async function route(req, res) {
     switch (p) {
       case '/': return send(res, 200, P.home({ base, reviews: await safeReviews() }));
       case '/voyages': {
-        const type = ['River', 'Ocean', 'Expedition'].includes(url.searchParams.get('type')) ? url.searchParams.get('type') : '';
-        return send(res, 200, P.voyagesPage({ base, type }));
+        const q = (k) => url.searchParams.get(k) || '';
+        const type = ['River', 'Ocean', 'Expedition'].includes(q('type')) ? q('type') : '';
+        const region = P.REGIONS.includes(q('region')) ? q('region') : '';
+        const month = /^\d{4}-\d{2}$/.test(q('month')) ? q('month') : '';
+        return send(res, 200, P.voyagesPage({ base, type, region, month }));
       }
       case '/about': return send(res, 200, P.aboutPage({ base }));
       case '/team': return send(res, 200, P.teamPage({ base }));
@@ -128,7 +145,8 @@ async function route(req, res) {
     let m;
     if ((m = p.match(/^\/voyages\/([a-z0-9-]+)$/))) {
       const v = P.voyages.find((x) => x.slug === m[1]);
-      return v ? send(res, 200, P.voyagePage({ base, v, ltiBase: LTI_URL })) : notFound(res);
+      const month = /^\d{4}-\d{2}$/.test(url.searchParams.get('month') || '') ? url.searchParams.get('month') : '';
+      return v ? send(res, 200, P.voyagePage({ base, v, ltiBase: LTI_URL, month })) : notFound(res);
     }
     if ((m = p.match(/^\/review\/([A-Za-z0-9_\-.]+)$/))) {
       const check = verifyInvite(m[1], env.REVIEW_SECRET);

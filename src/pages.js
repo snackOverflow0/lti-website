@@ -6,15 +6,31 @@ const voyages = require('../content/voyages.json');
 
 // Cache-busting tag for CSS/JS: the deployed commit on Render, otherwise the server start time.
 const V = (process.env.RENDER_GIT_COMMIT || String(Date.now())).slice(0, 10);
-// LTI logo, built at deploy time by scripts/brand.mjs. Missing locally or if the build couldn't fetch it.
-const BRAND = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'img', 'brand', 'brand.json'), 'utf8')); } catch { return null; } })();
+const readJson = (...p) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', ...p), 'utf8')); } catch { return null; } };
+// LTI logo and hero video, built/downloaded at deploy time (scripts/brand.mjs, scripts/media.mjs).
+const BRAND = readJson('img', 'brand', 'brand.json');
 const BRAND_V = BRAND ? encodeURIComponent(BRAND.builtAt) : '';
-const logoImg = (cls = '') => `<picture><source srcset="/img/brand/lti-logo-light.webp?v=${BRAND_V}" type="image/webp"><img class="${cls}" src="/img/brand/lti-logo-light.png?v=${BRAND_V}" alt="Luxury Travel Institute" width="${BRAND.width}" height="${BRAND.height}"></picture>`;
+const MEDIA = readJson('video', 'media.json');
+const logoImg = (variant = 'light', cls = '') => `<picture><source srcset="/img/brand/lti-logo-${variant}.webp?v=${BRAND_V}" type="image/webp"><img class="${cls}" src="/img/brand/lti-logo-${variant}.png?v=${BRAND_V}" alt="Luxury Travel Institute" width="${BRAND.width}" height="${BRAND.height}"></picture>`;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const img = (id, w = 1200) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70`;
 const srcset = (id) => [480, 800, 1200, 1800].map((w) => `${img(id, w)} ${w}w`).join(', ');
 const voyageLength = (v) => (v.days ? `${v.days} days` : 'Several sailings');
 const route = (v) => (v.from && v.to ? `${v.from} to ${v.to}` : v.line);
+
+const ICON = {
+  arrow: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  left: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  right: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  up: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  phone: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.6 2.5 4.4 3.1c-.9.3-1.5 1.2-1.3 2.2.9 5.5 5.1 9.8 10.6 10.7 1 .2 1.9-.4 2.2-1.3l.6-2.2-3.4-1.6-1.6 1.6c-1.9-.8-3.4-2.3-4.2-4.2L8.9 6.7 7.3 3.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  star: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5 9.9 6h4.6l-3.7 2.8 1.4 4.6L8 10.6l-4.2 2.8 1.4-4.6L1.5 6h4.6z"/></svg>',
+  pin: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15c3-1 4-4 7-4s4 3 7 2M3 9c3-1 4-4 7-4s4 3 7 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  cal: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 8.5h14M7 3v3M13 3v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  ship: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 12h14l-2 4H5zM6 12V7h8v5M10 4v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  pause: '<svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  play: '<svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 3.2v9.6c0 .4.4.6.7.4l7.2-4.8c.3-.2.3-.6 0-.8L5.7 2.8c-.3-.2-.7 0-.7.4z"/></svg>',
+};
 
 // Prerender same-origin pages when a visitor hovers or starts to click a link (Speculation Rules API).
 const SPECULATION = {
@@ -35,20 +51,22 @@ const NAV = [
   ['/voyages', 'Voyages'],
   ['/reviews', 'Reviews'],
   ['/about', 'About'],
-  ['/team', 'Team'],
   ['/careers', 'Careers'],
-  ['/contact', 'Contact'],
 ];
+const MOBILE_NAV = [...NAV, ['/team', 'Our team'], ['/faq', 'Questions'], ['/contact', 'Contact']];
 
 function layout({ title, description, body, active = '', base = '', bodyClass = '', head = '' }) {
   const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Luxury river and ocean cruises, Gainesville FL`;
   const desc = description || 'Viking river, ocean and expedition voyages planned by Virtuoso advisors in Gainesville, Florida since 1981.';
-  const nav = NAV.map(([href, label]) => `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+  const link = ([href, label]) => `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${label}</a>`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'TravelAgency', name: site.name, telephone: site.phone, foundingDate: String(site.founded),
     address: { '@type': 'PostalAddress', streetAddress: site.address.line1, addressLocality: site.address.city, addressRegion: site.address.region, postalCode: site.address.postal, addressCountry: 'US' },
     url: base || undefined,
   };
+  const brand = BRAND
+    ? `<a class="brand" href="/">${logoImg('light', 'brand__light')}${logoImg('dark', 'brand__dark')}</a>`
+    : `<a class="brand brand--text" href="/">Luxury Travel<br>Institute</a>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -59,13 +77,13 @@ function layout({ title, description, body, active = '', base = '', bodyClass = 
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0B1F3A">
+<meta name="theme-color" content="#061429">
 <meta name="color-scheme" content="light">
 ${BRAND ? `<link rel="icon" href="/img/brand/favicon-64.png?v=${BRAND_V}" type="image/png">\n<link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png?v=${BRAND_V}">` : '<link rel="icon" href="/img/mark.svg" type="image/svg+xml">'}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Instrument+Sans:wght@400..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400&family=Instrument+Sans:wght@400..600&display=swap">
 <link rel="stylesheet" href="/css/site.css?v=${V}">
 <link rel="stylesheet" href="/js/islands/islands.css?v=${V}">
 <link rel="expect" href="#main" blocking="render">
@@ -74,49 +92,78 @@ ${head}
 <script type="module" src="/js/islands/main.js?v=${V}"></script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
-<body class="${bodyClass}">
+<body class="${bodyClass}" id="top">
 <a class="skip" href="#main">Skip to content</a>
+<div class="announce" data-announce="2027-viking">
+  <p>${ICON.star}<span>2027 Viking river sailings are open.</span> <a href="/contact">Ask an advisor about Virtuoso perks</a></p>
+  <button class="announce__close" type="button" aria-label="Dismiss this message">&times;</button>
+</div>
 <header class="masthead">
   <div class="masthead__bar">
-  <div class="wrap masthead__row">
-    ${BRAND ? `<a class="wordmark wordmark--logo" href="/">${logoImg('wordmark__logo')}</a>` : `<a class="wordmark" href="/" aria-label="${esc(site.name)} home">
-      <img src="/img/mark.svg" alt="" width="34" height="34">
-      <span>Luxury Travel<br>Institute</span>
-    </a>`}
-    <nav class="nav" aria-label="Main">${nav}</nav>
-    <div class="masthead__actions">
-      <a class="phone" href="tel:${site.phoneHref}">${esc(site.phone)}</a>
-      <a class="btn btn--light" href="/contact">Plan a voyage</a>
-    </div>
+  <div class="masthead__row">
+    <nav class="nav" aria-label="Main">${NAV.map(link).join('')}</nav>
     <button class="menu-btn" type="button" commandfor="mobile-menu" command="toggle-popover" aria-label="Menu"><span></span><span></span></button>
+    ${brand}
+    <div class="masthead__actions">
+      <a class="icon-link" href="tel:${site.phoneHref}" aria-label="Call ${esc(site.phone)}">${ICON.phone}</a>
+      <a class="pill pill--help" href="/faq">Need help?</a>
+      <a class="pill pill--cta" href="/contact">Plan a voyage</a>
+    </div>
   </div>
   </div>
-  <nav id="mobile-menu" class="menu__panel" popover aria-label="Mobile">${nav}<a href="tel:${site.phoneHref}">Call ${esc(site.phone)}</a></nav>
+  <nav id="mobile-menu" class="menu__panel" popover aria-label="Mobile">${MOBILE_NAV.map(link).join('')}<a href="tel:${site.phoneHref}">Call ${esc(site.phone)}</a><a class="pill pill--navy" href="/contact">Plan a voyage</a></nav>
 </header>
 <main id="main">
 ${body}
 </main>
 <footer class="footer">
-  <div class="wrap footer__grid">
-    <div>
-      ${BRAND ? `<p class="footer__logo">${logoImg()}</p>` : `<p class="footer__name">${esc(site.name)}</p>`}
-      <p>${esc(site.address.line1)}<br>${esc(site.address.city)}, ${esc(site.address.region)} ${esc(site.address.postal)}</p>
-      <p><a href="tel:${site.phoneHref}">${esc(site.phone)}</a><br><a href="mailto:${esc(site.inquiryEmail)}">${esc(site.inquiryEmail)}</a></p>
+  <div class="wrap">
+    ${BRAND ? `<p class="footer__logo">${logoImg('light')}</p>` : `<p class="footer__name">${esc(site.name)}</p>`}
+    <div class="footer__grid">
+      <div>
+        <p class="footer__head">Contact us</p>
+        <p class="footer__desc">Our advisors answer by phone and email, and reply to every inquiry within one business day.</p>
+        <div class="footer__pills">
+          <a class="pill" href="tel:${site.phoneHref}">${esc(site.phone)} ${ICON.phone}</a>
+          <a class="pill" href="mailto:${esc(site.inquiryEmail)}">Email an advisor ${ICON.arrow}</a>
+          <a class="pill" href="/contact">Plan a voyage ${ICON.arrow}</a>
+        </div>
+      </div>
+      <div>
+        <p class="footer__head">Travel with us</p>
+        <p class="footer__desc">Viking river, ocean and expedition voyages, with Virtuoso perks where they apply.</p>
+        <div class="footer__pills">
+          <a class="pill" href="/voyages">Voyages ${ICON.arrow}</a>
+          <a class="pill" href="/reviews">Traveler reviews ${ICON.arrow}</a>
+          <a class="pill" href="/faq">Questions ${ICON.arrow}</a>
+        </div>
+      </div>
+      <div>
+        <p class="footer__head">Visit us</p>
+        <p class="footer__desc">${esc(site.address.line1)}<br>${esc(site.address.city)}, ${esc(site.address.region)} ${esc(site.address.postal)}</p>
+        <div class="footer__pills">
+          <a class="pill" href="${esc(site.address.mapsUrl)}" target="_blank" rel="noopener">Get directions ${ICON.arrow}</a>
+          <a class="pill" href="/about">About LTI ${ICON.arrow}</a>
+          <a class="pill" href="/team">Our team ${ICON.arrow}</a>
+        </div>
+      </div>
+      <div>
+        <p class="footer__head">Work with LTI</p>
+        <p class="footer__desc">Become an advisor, join the Travel MBA&trade;, or sign in to the LTI back office.</p>
+        <div class="footer__pills">
+          <a class="pill" href="/careers">Careers ${ICON.arrow}</a>
+          <a class="pill" href="/careers#mba">Travel MBA&trade; ${ICON.arrow}</a>
+          <a class="pill" href="${esc(site.advisorLogin)}">Advisor sign-in ${ICON.arrow}</a>
+        </div>
+      </div>
     </div>
-    <div>
-      <p class="footer__head">Travel</p>
-      <a href="/voyages">Voyages</a><a href="/reviews">Traveler reviews</a><a href="/faq">Questions</a><a href="/contact">Plan a voyage</a>
-    </div>
-    <div>
-      <p class="footer__head">Company</p>
-      <a href="/about">About LTI</a><a href="/team">Our team</a><a href="/careers">Careers and Travel MBA&trade;</a><a href="${esc(site.advisorLogin)}">Advisor sign-in</a>
-    </div>
-    <div class="footer__note">
-      <p>A member of Virtuoso&reg;, the luxury travel network that accepts fewer than 1% of travel agencies.</p>
+    <div class="footer__bottom">
       <p>&copy; ${new Date().getFullYear()} ${esc(site.name)}. Planning journeys since ${site.founded}.</p>
+      <p>A member of Virtuoso&reg;, the luxury travel network that accepts fewer than 1% of travel agencies.</p>
     </div>
   </div>
 </footer>
+<a class="pill pill--navy to-top" href="#top">${ICON.up} Back to top</a>
 <script src="/js/site.js?v=${V}" defer></script>
 </body>
 </html>`;
@@ -124,46 +171,55 @@ ${body}
 
 // ---------- shared pieces ----------
 
-function heroRoute() {
-  // The Rhine Getaway drawn as a chart line, Basel (south, bottom) up to Amsterdam (north, top).
-  const ports = ['Basel', 'Breisach', 'Strasbourg', 'Heidelberg', 'Rüdesheim', 'Koblenz', 'Cologne', 'Kinderdijk', 'Amsterdam'];
-  const top = 26, bottom = 494, n = ports.length;
-  const pts = ports.map((p, i) => {
-    const y = bottom - (i * (bottom - top)) / (n - 1);
-    const x = 70 + Math.sin(i * 1.15 + 0.4) * 34 + (i % 3 === 0 ? 8 : 0);
-    return { p, x: Math.round(x), y: Math.round(y) };
-  });
-  let d = `M ${pts[0].x} ${pts[0].y}`;
-  for (let i = 1; i < n; i++) {
-    const a = pts[i - 1], b = pts[i], my = (a.y + b.y) / 2;
-    d += ` C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y}`;
+const REGIONS = [...new Set(voyages.flatMap((v) => v.regions || []))];
+const TYPES = [['River', 'River cruise'], ['Ocean', 'Ocean cruise'], ['Expedition', 'Expedition']];
+function months(count = 24) {
+  const out = []; const d = new Date(); d.setUTCDate(1);
+  for (let i = 1; i <= count; i++) {
+    const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + i, 1));
+    out.push([m.toISOString().slice(0, 7), m.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })]);
   }
-  const stops = pts.map((s, i) => `
-      <g class="stop" style="--i:${i}">
-        <circle cx="${s.x}" cy="${s.y}" r="${i === 0 || i === n - 1 ? 6 : 4}"/>
-        <text x="${s.x + 22}" y="${s.y + 5}">${esc(s.p)}</text>
-      </g>`).join('');
-  return `<figure class="route" aria-label="Rhine Getaway route from Basel to Amsterdam, ${n} ports">
-    <svg viewBox="0 0 260 520" role="img" aria-hidden="true">
-      <path class="route__river" d="${d}"/>
-      <path class="route__line" d="${d}" pathLength="1"/>
-      ${stops}
-    </svg>
-    <figcaption><a href="/voyages/rhine-getaway">Rhine Getaway, 8 days</a><span>Basel to Amsterdam with Viking</span></figcaption>
-  </figure>`;
+  return out;
+}
+const monthLabel = (ym) => (months(36).find(([v]) => v === ym) || [])[1] || '';
+
+// "Where? When? How?" search, Ponant-style. A plain GET form to /voyages, so it works without JavaScript.
+function searchBar({ region = '', month = '', type = '', light = false } = {}) {
+  const opt = (value, label, current) => `<option value="${esc(value)}"${value === current ? ' selected' : ''}>${esc(label)}</option>`;
+  return `<form class="search${light ? ' search--light' : ''}" action="/voyages" method="get" role="search" aria-label="Find a voyage">
+    <label class="search__field"><span class="search__icon">${ICON.pin}</span><span class="search__text"><span class="search__label">Where?</span>
+      <select name="region">${opt('', 'Any river or region', region)}${REGIONS.map((r) => opt(r, r, region)).join('')}</select></span></label>
+    <label class="search__field"><span class="search__icon">${ICON.cal}</span><span class="search__text"><span class="search__label">When?</span>
+      <select name="month">${opt('', 'Any month', month)}${months().map(([v, l]) => opt(v, l, month)).join('')}</select></span></label>
+    <label class="search__field"><span class="search__icon">${ICON.ship}</span><span class="search__text"><span class="search__label">How?</span>
+      <select name="type">${opt('', 'Any kind of cruise', type)}${TYPES.map(([v, l]) => opt(v, l, type)).join('')}</select></span></label>
+    <button class="pill pill--white" type="submit">Find your voyage</button>
+  </form>`;
 }
 
-function voyageCard(v, size = '') {
-  return `<article class="voyage ${size}">
-    <a href="/voyages/${v.slug}" class="voyage__link">
-      <div class="voyage__img" style="view-transition-name: vimg-${v.slug}"><img src="${img(v.image, 900)}" width="900" height="675" srcset="${srcset(v.image)}" sizes="(max-width: 760px) 100vw, 50vw" alt="${esc(v.imageAlt)}" loading="lazy"></div>
-      <div class="voyage__text">
-        <p class="voyage__meta">${esc(v.type)} cruise<span>${esc(voyageLength(v))}</span></p>
-        <h3 style="view-transition-name: vtitle-${v.slug}">${esc(v.title)}</h3>
-        <p class="voyage__route">${esc(route(v))}</p>
-        <p class="voyage__sum">${esc(v.summary)}</p>
-      </div>
+function carouselUi({ label, dots = true, count = false }) {
+  return `<div class="carousel__ui">
+    ${dots ? `<div class="dots" role="group" aria-label="${esc(label)}: choose a slide"></div>` : ''}${count ? '<p class="count" aria-hidden="true"></p>' : ''}
+    <div class="carousel__buttons"><button class="round" type="button" data-prev aria-label="Previous">${ICON.left}</button><button class="round" type="button" data-next aria-label="Next">${ICON.right}</button></div>
+  </div>`;
+}
+
+function voyageCard(v, { month = '' } = {}) {
+  const href = `/voyages/${v.slug}${month ? `?month=${encodeURIComponent(month)}` : ''}`;
+  const routeLine = v.from && v.to
+    ? `<p class="vcard__route"><span>From <b>${esc(v.from)}</b></span><span class="vcard__dots" aria-hidden="true"></span><span>To <b>${esc(v.to)}</b></span></p>`
+    : `<p class="vcard__route"><span>Calls at <b>${esc((v.highlights || []).slice(0, 2).join(', '))}</b></span></p>`;
+  return `<article class="vcard">
+    <a class="vcard__media" href="${href}" style="view-transition-name: vimg-${v.slug}">
+      <img src="${img(v.image, 900)}" srcset="${srcset(v.image)}" sizes="(max-width: 640px) 90vw, 420px" width="900" height="563" alt="${esc(v.imageAlt)}" loading="lazy">
+      <h3 class="vcard__title" style="view-transition-name: vtitle-${v.slug}">${esc(v.title)}</h3>
     </a>
+    <div class="vcard__body">
+      ${routeLine}
+      <p class="vcard__ship"><b>${esc(voyageLength(v))}</b> with <b>${esc(v.line)}</b></p>
+      <ul class="tags"><li>${esc(v.type)} cruise</li>${(v.regions || []).slice(0, 2).map((r) => `<li>${esc(r)}</li>`).join('')}<li>Virtuoso perks</li></ul>
+      <div class="vcard__foot"><small>Dates and fares<br>from your advisor</small><a class="pill pill--navy" href="${href}" aria-label="Discover ${esc(v.title)}">Discover ${ICON.arrow}</a></div>
+    </div>
   </article>`;
 }
 
@@ -172,19 +228,22 @@ function stars(n) {
   return `<span class="stars" aria-label="${k} out of 5">${'<i class="on"></i>'.repeat(k)}${'<i></i>'.repeat(5 - k)}</span>`;
 }
 
+const VERIFIED_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.9 1.4 2.3-.1.7 2.2 1.9 1.4-.8 2.2.8 2.2-1.9 1.4-.7 2.2-2.3-.1L8 15l-1.9-1.4-2.3.1-.7-2.2L1.2 10.1 2 7.9l-.8-2.2 1.9-1.4.7-2.2 2.3.1z"/><path d="M5.3 8.2l1.8 1.8 3.6-3.7" fill="none"/></svg>';
+const paras = (t) => esc(t).replace(/\n{2,}/g, '</p><p>').replace(/^/, '<p>').replace(/$/, '</p>');
+
 function reviewItem(r) {
   return `<figure class="review">
     ${stars(r.rating)}
     ${r.title ? `<p class="review__title">${esc(r.title)}</p>` : ''}
-    <blockquote>${esc(r.body).replace(/\n{2,}/g, '</p><p>').replace(/^/, '<p>').replace(/$/, '</p>')}</blockquote>
+    <blockquote>${paras(r.body)}</blockquote>
     <figcaption>
       <span class="review__name">${esc(r.display_name)}</span>
-      <span class="verified"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.9 1.4 2.3-.1.7 2.2 1.9 1.4-.8 2.2.8 2.2-1.9 1.4-.7 2.2-2.3-.1L8 15l-1.9-1.4-2.3.1-.7-2.2L1.2 10.1 2 7.9l-.8-2.2 1.9-1.4.7-2.2 2.3.1z"/><path d="M5.3 8.2l1.8 1.8 3.6-3.7" fill="none"/></svg>Verified LTI traveler${r.trip ? `, ${esc(r.trip)}` : ''}${r.travel_month ? ` (${esc(r.travel_month)})` : ''}</span>
+      <span class="verified">${VERIFIED_ICON}Verified LTI traveler${r.trip ? `, ${esc(r.trip)}` : ''}${r.travel_month ? ` (${esc(r.travel_month)})` : ''}</span>
     </figcaption>
   </figure>`;
 }
 
-function inquiryForm({ base, voyage = '', heading = 'Tell us about your voyage', note = '' } = {}) {
+function inquiryForm({ base, voyage = '', heading = 'Tell us about your voyage', note = '', departure = '' } = {}) {
   const options = ['Not sure yet', ...voyages.map((v) => v.title)];
   return `<form class="inquiry" method="post" action="https://formsubmit.co/${esc(site.inquiryEmail)}" data-inquiry>
     <h2 class="inquiry__head">${esc(heading)}</h2>
@@ -203,7 +262,7 @@ function inquiryForm({ base, voyage = '', heading = 'Tell us about your voyage',
     <div class="field-row">
       <div class="field"><label for="f-voyage">Voyage you're considering</label>
         <select id="f-voyage" name="cruiseType" class="brand-select"><button type="button"><selectedcontent></selectedcontent></button>${options.map((o) => `<option${o === voyage ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
-      <div class="field"><label for="f-when">When you'd like to travel</label><input id="f-when" name="departure" placeholder="e.g. Fall 2027"></div>
+      <div class="field"><label for="f-when">When you'd like to travel</label><input id="f-when" name="departure" placeholder="e.g. Fall 2027" value="${esc(departure)}"></div>
     </div>
     <div class="field"><label for="f-msg">Anything we should know <span class="opt">optional</span></label><textarea id="f-msg" name="message" rows="4" placeholder="Who's traveling, cabin preferences, celebrations…"></textarea></div>
     <button class="btn btn--solid" type="submit">Send my inquiry</button>
@@ -215,68 +274,110 @@ function inquiryForm({ base, voyage = '', heading = 'Tell us about your voyage',
 // ---------- pages ----------
 
 const REASONS = [
-  { title: 'Virtuoso perks', text: 'LTI belongs to Virtuoso, a network that accepts fewer than 1% of travel agencies. That membership brings amenities like onboard credits and a dedicated onboard host on qualifying sailings.' },
-  { title: 'One person, start to finish', text: "Your advisor picks the sailing and cabin with you, arranges flights and travel protection, and checks in before you leave and after you're home." },
-  { title: "A back office that's awake", text: "Our 24-hour back office watches your flights and rebooks if an airline cancels, so a delay in Frankfurt doesn't cost you a day on the river." },
+  { title: 'Virtuoso perks', text: 'LTI belongs to Virtuoso, a network that accepts fewer than 1% of travel agencies. That brings amenities like onboard credits and a dedicated onboard host on qualifying sailings.', image: 'photo-1712309405552-309c389a44cd', alt: 'A cruise ship at sea at sunset', link: ['/about', 'About Virtuoso'] },
+  { title: 'One advisor, start to finish', text: "Your advisor picks the sailing and cabin with you, arranges flights and travel protection, and checks in before you leave and after you're home.", image: 'photo-1541343672885-9be56236302a', alt: 'The Hungarian Parliament on the Danube in Budapest', link: ['/team', 'Meet the team'] },
+  { title: "A back office that's awake", text: "Our 24-hour back office watches your flights and rebooks if an airline cancels, so a delay in Frankfurt doesn't cost you a day on the river.", image: 'photo-1640265225639-6cc10eddae74', alt: 'An aerial view of a river winding through a city', link: ['/faq', 'How it works'] },
 ];
 const HERO_TITLE = "Europe's great rivers, planned by an advisor who knows them.";
 const RIBBON_PORTS = ['Amsterdam', 'Cologne', 'Koblenz', 'Rüdesheim', 'Heidelberg', 'Strasbourg', 'Basel', 'Würzburg', 'Nuremberg', 'Passau', 'Melk', 'Vienna', 'Bratislava', 'Budapest', 'Avignon', 'Lyon'];
+const HERO_POSTER = 'photo-1541343672885-9be56236302a';
+
+function heroMedia() {
+  if (MEDIA && MEDIA.files && MEDIA.files.length) {
+    const sources = MEDIA.files.map((f) => `<source src="/video/${esc(f.file)}?v=${encodeURIComponent(MEDIA.builtAt)}" type="video/mp4"${f.media ? ` media="${esc(f.media)}"` : ''}>`).join('');
+    return `<video class="hero__media" muted loop playsinline preload="metadata" poster="${img(HERO_POSTER, 1800)}" data-hero-video aria-hidden="true">${sources}</video>
+  <button class="hero__pause" type="button" aria-pressed="true" aria-label="Background video paused. Play" data-hero-toggle hidden>${ICON.pause}${ICON.play}</button>`;
+  }
+  return `<img class="hero__media" src="${img(HERO_POSTER, 1800)}" srcset="${srcset(HERO_POSTER)}" sizes="100vw" alt="" fetchpriority="high">`;
+}
 
 function home({ base, reviews }) {
   const featured = voyages.filter((v) => v.featured);
-  const reviewBlock = reviews.length
-    ? `<section class="band band--fog">
-        <div class="wrap">
-          <div class="section-head"><h2>What our travelers say</h2><a class="more" href="/reviews">All reviews</a></div>
-          <p class="lede">Every review here was written by a client who sailed with us, through a private link we send after they're home.</p>
-          <div class="reviews">${reviews.slice(0, 3).map(reviewItem).join('')}</div>
+  const testimonials = reviews.length
+    ? `<div class="testimonials__quotes carousel" data-carousel data-label="Traveler reviews">
+        <div class="carousel__track" tabindex="0" aria-label="Traveler reviews">
+          ${reviews.slice(0, 6).map((r) => `<figure class="tquote">
+            <p class="tquote__name">${esc(r.display_name)} ${stars(r.rating)}</p>
+            <blockquote>${paras(r.body)}</blockquote>
+            <figcaption class="verified">${VERIFIED_ICON}Verified LTI traveler${r.trip ? `, ${esc(r.trip)}` : ''}</figcaption>
+          </figure>`).join('')}
         </div>
-      </section>`
-    : '';
+        ${carouselUi({ label: 'Traveler reviews', dots: false, count: true })}
+      </div>`
+    : `<div class="testimonials__empty">
+        <p>Only clients who sailed with us can write a review here, through a private link we send once they're home. The first reviews will appear soon.</p>
+        <a class="pill pill--outline" href="/reviews">How reviews work ${ICON.arrow}</a>
+      </div>`;
+
   const body = `
-<section class="hero">
-  <img class="hero__img" src="${img('photo-1692110899409-21f6d94c1d25', 1800)}" srcset="${srcset('photo-1692110899409-21f6d94c1d25')}" sizes="100vw" alt="" fetchpriority="high">
-  <div class="wrap hero__grid">
-    <div class="hero__copy">
-      ${island('HeroTitle', { text: HERO_TITLE }, `<h1 class="hero-title">${esc(HERO_TITLE)}</h1>`, ' class="hero__title"')}
-      <p>Luxury Travel Institute has arranged journeys from Gainesville, Florida since ${site.founded}. We specialize in Viking river, ocean and expedition voyages, and as a Virtuoso member we add perks you won't get booking on your own.</p>
-      <div class="hero__cta"><a class="btn btn--light" href="/contact">Plan a voyage</a><a class="btn btn--ghost" href="/voyages">Browse voyages</a></div>
+<section class="hero" aria-label="Welcome">
+  ${heroMedia()}
+  <div class="hero__content">
+    ${island('HeroTitle', { text: HERO_TITLE }, `<h1 class="hero-title">${esc(HERO_TITLE)}</h1>`, ' class="hero__title"')}
+    <p class="hero__sub">Viking river, ocean and expedition voyages, arranged by Virtuoso advisors in Gainesville, Florida since ${site.founded}.</p>
+  </div>
+  <div class="hero__search">${searchBar()}</div>
+</section>
+
+<section class="band discover-band" aria-labelledby="discover-h">
+  <div class="head-center wrap"><p class="eyebrow">The voyages we know best</p><h2 id="discover-h">Discover</h2></div>
+  <div class="discover carousel on-dark" data-carousel data-label="Featured voyages">
+    <div class="carousel__track" tabindex="0" aria-label="Featured voyages">
+      ${featured.map((v) => `<article class="slide">
+        <img src="${img(v.image, 1800)}" srcset="${srcset(v.image)}" sizes="100vw" alt="" loading="lazy">
+        <div class="glass-card">
+          <img class="glass-card__img" src="${img(v.image, 800)}" alt="${esc(v.imageAlt)}" loading="lazy">
+          <h3>${esc(v.title)}</h3>
+          <p class="route-line">${esc(voyageLength(v))}, ${esc(route(v))}</p>
+          <p>${esc(v.summary)}</p>
+          <a class="pill pill--white" href="/voyages/${v.slug}">Discover ${ICON.arrow}</a>
+        </div>
+      </article>`).join('')}
     </div>
-    ${heroRoute()}
+    ${carouselUi({ label: 'Featured voyages' })}
+  </div>
+</section>
+
+<section class="band band--tight" aria-labelledby="why-h">
+  <div class="head-center wrap"><p class="eyebrow">Why book with an advisor</p><h2 id="why-h">Traveling with LTI</h2><a class="pill pill--outline" href="/about">Our story ${ICON.arrow}</a></div>
+  <div class="wrap split carousel" data-carousel data-label="Reasons to book with LTI">
+    <div class="carousel__track" tabindex="0" aria-label="Reasons to book with LTI">
+      ${REASONS.map((r) => `<article class="split-slide">
+        <div class="split-slide__text"><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p><a class="pill pill--outline" href="${r.link[0]}">${esc(r.link[1])} ${ICON.arrow}</a></div>
+        <img src="${img(r.image, 1200)}" srcset="${srcset(r.image)}" sizes="(max-width: 860px) 100vw, 50vw" alt="${esc(r.alt)}" loading="lazy">
+      </article>`).join('')}
+    </div>
+    ${carouselUi({ label: 'Reasons to book with LTI' })}
   </div>
 </section>
 
 <section class="ribbon" aria-label="Ports along our river voyages">
-  ${island('PortsRibbon', { ports: RIBBON_PORTS }, `<p class="ribbon__static">${RIBBON_PORTS.map(esc).join(' <span aria-hidden="true">&#10022;</span> ')}</p>`)}
+  ${island('PortsRibbon', { ports: RIBBON_PORTS, color: '#0B1F3A' }, `<p class="ribbon__static">${RIBBON_PORTS.map(esc).join(' <span aria-hidden="true">&#10022;</span> ')}</p>`)}
 </section>
 
-<section class="band band--navy reasons-band">
-  <div class="wrap">
-    <h2 class="section-title">What an LTI advisor does for you</h2>
-    <div class="reasons">
-      ${REASONS.map((r) => island('Spotlight', r, `<div class="reason reason--ssr"><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p></div>`)).join('')}
-    </div>
+<section class="band band--tint" aria-labelledby="next-h">
+  <div class="head-center wrap"><p class="eyebrow">River, ocean and expedition</p><h2 id="next-h">Where will you sail next?</h2></div>
+  <div class="wrap cards carousel" data-carousel data-label="Voyages">
+    ${carouselUi({ label: 'Voyages', dots: false })}
+    <div class="carousel__track" tabindex="0" aria-label="Voyages">${voyages.map((v) => voyageCard(v)).join('')}</div>
+  </div>
+  <p class="head-center" style="margin-bottom:0"><a class="pill pill--outline" href="/voyages">All voyages ${ICON.arrow}</a></p>
+</section>
+
+<section class="band" aria-labelledby="t-h">
+  <div class="wrap testimonials">
+    <div><p class="eyebrow">Testimonials</p><h2 id="t-h">Our travelers share their stories</h2></div>
+    ${testimonials}
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap">
-    <div class="section-head"><h2>Voyages we book most</h2><a class="more" href="/voyages">All voyages</a></div>
-    <div class="featured">
-      ${voyageCard(featured[0], 'voyage--lead')}
-      <div class="featured__side">${featured.slice(1, 3).map((v) => voyageCard(v)).join('')}</div>
-    </div>
-  </div>
-</section>
-
-${reviewBlock}
-
-<section class="band heritage">
+<section class="band band--tint heritage" aria-labelledby="h-h">
   <div class="wrap heritage__grid">
     <div>
-      <h2>A family company, in its fifth decade</h2>
+      <p class="eyebrow" style="margin-left:0">Since ${site.founded}</p>
+      <h2 id="h-h">A family company, in its fifth decade</h2>
       <p>${esc(site.history)}</p>
-      <a class="more" href="/about">Our story</a>
+      <a class="pill pill--outline" href="/about">Our story ${ICON.arrow}</a>
     </div>
     <ul class="team-strip">
       ${site.team.map((p) => `<li><img src="${esc(p.photo)}" alt="" loading="lazy" data-initials="${esc(p.name.split(' ').map((w) => w[0]).join(''))}"><span>${esc(p.name)}</span><small>${esc(p.role)}</small></li>`).join('')}
@@ -284,40 +385,35 @@ ${reviewBlock}
   </div>
 </section>
 
-<section class="band band--navy plan-band" id="plan">
-  ${island('RiverWaves', {}, '', ' class="plan-band__waves" data-lazy="true" aria-hidden="true"')}
-  <div class="wrap plan">
-    <div class="plan__copy">
-      <h2>Start with a conversation</h2>
-      <p>Tell us where you'd like to go and roughly when. An advisor will come back with sailing dates, cabin options and the perks that apply. Nothing is booked until you say so.</p>
-      <p class="plan__call">Prefer to talk? Call <a href="tel:${site.phoneHref}">${esc(site.phone)}</a>.</p>
-    </div>
-    ${inquiryForm({ base, heading: 'Plan a voyage' })}
-  </div>
+<section class="band" id="plan" aria-labelledby="plan-h">
+  <div class="head-center wrap"><p class="eyebrow">Plan a voyage</p><h2 id="plan-h">Start with a conversation</h2><p class="lede">Tell us where you'd like to go and roughly when. An advisor will come back with sailing dates, cabin options and the perks that apply. Nothing is booked until you say so.</p></div>
+  <div class="wrap" style="max-width:760px">${inquiryForm({ base, heading: 'Your inquiry' })}</div>
 </section>`;
-  return layout({ body, base, bodyClass: 'is-home' });
+  return layout({ body, base, bodyClass: 'is-home', head: MEDIA ? '' : `<link rel="preload" as="image" href="${img(HERO_POSTER, 1800)}" imagesrcset="${srcset(HERO_POSTER)}" imagesizes="100vw" fetchpriority="high">` });
 }
 
-function voyagesPage({ base, type }) {
-  const types = ['River', 'Ocean', 'Expedition'];
-  const list = type ? voyages.filter((v) => v.type === type) : voyages;
-  const filters = [['', 'All'], ...types.map((t) => [t, t])]
-    .map(([t, label]) => `<a href="/voyages${t ? `?type=${t}` : ''}"${(type || '') === t ? ' aria-current="true"' : ''}>${label}</a>`).join('');
+function voyagesPage({ base, type = '', region = '', month = '' }) {
+  const list = voyages.filter((v) => (!type || v.type === type) && (!region || (v.regions || []).includes(region)));
+  const parts = [type && TYPES.find(([t]) => t === type)?.[1], region, month && monthLabel(month)].filter(Boolean);
+  const summary = parts.length
+    ? `${list.length} voyage${list.length === 1 ? '' : 's'} for ${esc(parts.join(', '))}${month ? '. Your advisor confirms which sailings depart that month' : ''}. <a href="/voyages">Show all voyages</a>`
+    : `All ${list.length} voyages our advisors book most often. Dates, fares and Virtuoso amenities change by sailing, so ask us for the current options.`;
   const body = `
 <section class="page-head">
-  <div class="wrap">
+  <div class="wrap head-center">
+    <p class="eyebrow">River, ocean and expedition</p>
     <h1>Voyages</h1>
-    <p class="lede">The itineraries our advisors book most often. Dates, fares and Virtuoso amenities change by sailing, so ask us for the current options.</p>
-    <nav class="filters" aria-label="Filter by cruise type">${filters}</nav>
   </div>
+  <div class="wrap" style="display:flex;justify-content:center">${searchBar({ type, region, month, light: true })}</div>
+  <p class="wrap results-note" style="text-align:center" role="status">${summary}</p>
 </section>
 <section class="band band--tight">
-  <div class="wrap grid-voyages">${list.map((v) => voyageCard(v)).join('') || '<p>No voyages of this type yet. <a href="/voyages">See all voyages</a>.</p>'}</div>
+  <div class="wrap grid-voyages">${list.map((v) => voyageCard(v, { month })).join('') || `<div class="empty"><h2>No voyages match those choices</h2><p>Try another river or kind of cruise, or <a href="/contact">ask an advisor</a>: we book many sailings that aren't listed here.</p></div>`}</div>
 </section>`;
   return layout({ title: 'Voyages', description: 'Viking river, ocean and expedition voyages booked by Luxury Travel Institute.', body, active: '/voyages', base });
 }
 
-function voyagePage({ base, v, ltiBase }) {
+function voyagePage({ base, v, ltiBase, month = '' }) {
   const others = voyages.filter((o) => o.slug !== v.slug && o.type === v.type).slice(0, 2);
   const stopsList = v.ports
     ? `<h2 class="sub">Ports along the way</h2><ol class="ports">${v.ports.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>`
@@ -338,12 +434,13 @@ function voyagePage({ base, v, ltiBase }) {
       <p class="lede">${esc(v.summary)}</p>
       ${stopsList}
       ${full}
+      <p><a class="pill pill--navy" href="#f-name">Ask about dates ${ICON.arrow}</a></p>
       <p class="fine">Ports can change by season and direction of sailing. Your advisor confirms the exact itinerary for your dates.</p>
     </div>
-    ${inquiryForm({ base, voyage: v.title, heading: `Ask about ${v.title}`, note: 'We will send current dates, cabin categories and any Virtuoso amenities for this voyage.' })}
+    ${inquiryForm({ base, voyage: v.title, heading: `Ask about ${v.title}`, note: 'We will send current dates, cabin categories and any Virtuoso amenities for this voyage.', departure: monthLabel(month) })}
   </div>
 </section>
-${others.length ? `<section class="band band--fog"><div class="wrap"><h2 class="section-title">Similar voyages</h2><div class="grid-voyages grid-voyages--two">${others.map((o) => voyageCard(o)).join('')}</div></div></section>` : ''}`;
+${others.length ? `<section class="band band--tint"><div class="wrap"><h2 class="section-title">Similar voyages</h2><div class="grid-voyages grid-voyages--two">${others.map((o) => voyageCard(o)).join('')}</div></div></section>` : ''}`;
   return layout({ title: v.title, description: v.summary, body, active: '/voyages', base, head: `<link rel="preload" as="image" href="${img(v.image, 1800)}" imagesrcset="${srcset(v.image)}" imagesizes="100vw" fetchpriority="high">` });
 }
 
@@ -560,5 +657,5 @@ function adminPage({ base, reviews, invites, inquiries, newLink, storeKind, flas
 }
 
 module.exports = {
-  esc, home, voyagesPage, voyagePage, aboutPage, teamPage, reviewsPage, reviewFormPage, messagePage, careersPage, faqPage, contactPage, adminPage, voyages, site,
+  esc, REGIONS, home, voyagesPage, voyagePage, aboutPage, teamPage, reviewsPage, reviewFormPage, messagePage, careersPage, faqPage, contactPage, adminPage, voyages, site,
 };

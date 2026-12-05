@@ -11,8 +11,21 @@
     "imageAlt": "A castle on a hillside above the Rhine",
     "featured": true,
     "summary": "Castles, vineyards and medieval old towns from Switzerland to the Dutch canals, with the Rhine Gorge at its heart.",
-    "ports": ["Basel", "Breisach", "Strasbourg", "Heidelberg", "Rüdesheim", "Koblenz", "Cologne", "Kinderdijk", "Amsterdam"],
-    "ltiShareToken": ""
+    "ports": [
+      "Basel",
+      "Breisach",
+      "Strasbourg",
+      "Heidelberg",
+      "Rüdesheim",
+      "Koblenz",
+      "Cologne",
+      "Kinderdijk",
+      "Amsterdam"
+    ],
+    "ltiShareToken": "",
+    "regions": [
+      "Rhine"
+    ]
   },
   {
     "slug": "grand-european-tour",
@@ -26,8 +39,28 @@
     "imageAlt": "Cologne Cathedral and the Hohenzollern Bridge over the Rhine",
     "featured": true,
     "summary": "Three rivers and four countries in one sailing: the Rhine, the Main and the Danube, linked by the Main-Danube Canal.",
-    "ports": ["Amsterdam", "Kinderdijk", "Cologne", "Koblenz", "Rüdesheim", "Miltenberg", "Würzburg", "Bamberg", "Nuremberg", "Regensburg", "Passau", "Melk", "Vienna", "Budapest"],
-    "ltiShareToken": ""
+    "ports": [
+      "Amsterdam",
+      "Kinderdijk",
+      "Cologne",
+      "Koblenz",
+      "Rüdesheim",
+      "Miltenberg",
+      "Würzburg",
+      "Bamberg",
+      "Nuremberg",
+      "Regensburg",
+      "Passau",
+      "Melk",
+      "Vienna",
+      "Budapest"
+    ],
+    "ltiShareToken": "",
+    "regions": [
+      "Rhine",
+      "Main",
+      "Danube"
+    ]
   },
   {
     "slug": "danube-waltz",
@@ -41,8 +74,18 @@
     "imageAlt": "The Hungarian Parliament and Chain Bridge on the Danube in Budapest",
     "featured": true,
     "summary": "Baroque abbeys, the Wachau Valley's terraced vineyards and three capitals, ending under the lights of Budapest.",
-    "ports": ["Passau", "Melk", "Krems", "Vienna", "Bratislava", "Budapest"],
-    "ltiShareToken": ""
+    "ports": [
+      "Passau",
+      "Melk",
+      "Krems",
+      "Vienna",
+      "Bratislava",
+      "Budapest"
+    ],
+    "ltiShareToken": "",
+    "regions": [
+      "Danube"
+    ]
   },
   {
     "slug": "romantic-danube",
@@ -56,8 +99,18 @@
     "imageAlt": "A lit bridge over the Danube at night",
     "featured": false,
     "summary": "The Danube upstream from Budapest through Austria into Bavaria, with time for Vienna's coffeehouses and Regensburg's old town.",
-    "ports": ["Budapest", "Vienna", "Krems", "Melk", "Passau", "Regensburg"],
-    "ltiShareToken": ""
+    "ports": [
+      "Budapest",
+      "Vienna",
+      "Krems",
+      "Melk",
+      "Passau",
+      "Regensburg"
+    ],
+    "ltiShareToken": "",
+    "regions": [
+      "Danube"
+    ]
   },
   {
     "slug": "lyon-and-provence",
@@ -71,8 +124,18 @@
     "imageAlt": "The Pont Saint-Bénézet over the Rhône in Avignon",
     "featured": false,
     "summary": "The Rhône from the papal city of Avignon to Lyon, France's capital of food, past Roman Arles and Van Gogh's Provence.",
-    "ports": ["Avignon", "Arles", "Viviers", "Tournon", "Vienne", "Lyon"],
-    "ltiShareToken": ""
+    "ports": [
+      "Avignon",
+      "Arles",
+      "Viviers",
+      "Tournon",
+      "Vienne",
+      "Lyon"
+    ],
+    "ltiShareToken": "",
+    "regions": [
+      "Rhône"
+    ]
   },
   {
     "slug": "grand-heartland",
@@ -86,8 +149,22 @@
     "imageAlt": "A riverboat on a wide American river",
     "featured": false,
     "summary": "The whole length of the Mississippi on an American riverboat, from the Twin Cities to the French Quarter.",
-    "ports": ["St. Paul", "Red Wing", "Dubuque", "Davenport", "St. Louis", "Memphis", "Vicksburg", "Natchez", "Baton Rouge", "New Orleans"],
-    "ltiShareToken": ""
+    "ports": [
+      "St. Paul",
+      "Red Wing",
+      "Dubuque",
+      "Davenport",
+      "St. Louis",
+      "Memphis",
+      "Vicksburg",
+      "Natchez",
+      "Baton Rouge",
+      "New Orleans"
+    ],
+    "ltiShareToken": "",
+    "regions": [
+      "Mississippi"
+    ]
   },
   {
     "slug": "mediterranean-ocean",
@@ -101,8 +178,16 @@
     "imageAlt": "A cruise ship at sea at sunset",
     "featured": false,
     "summary": "Small ships with fewer than 1,000 guests, calling at the ports of Italy, Greece, Croatia and Spain. Ask us which sailing fits your dates.",
-    "highlights": ["Venice and the Adriatic", "The Greek islands", "Barcelona and the Riviera", "Istanbul and the Aegean"],
-    "ltiShareToken": ""
+    "highlights": [
+      "Venice and the Adriatic",
+      "The Greek islands",
+      "Barcelona and the Riviera",
+      "Istanbul and the Aegean"
+    ],
+    "ltiShareToken": "",
+    "regions": [
+      "Mediterranean"
+    ]
   },
   {
     "slug": "norwegian-fjords",
@@ -116,8 +201,16 @@
     "imageAlt": "A cruise ship in a fjord surrounded by mountains",
     "featured": false,
     "summary": "Viking's Scandinavian home waters: deep fjords, mountain railways and the midnight sun in summer.",
-    "highlights": ["Bergen", "Flåm and the Flåm Railway", "Geirangerfjord", "The Arctic Circle"],
-    "ltiShareToken": ""
+    "highlights": [
+      "Bergen",
+      "Flåm and the Flåm Railway",
+      "Geirangerfjord",
+      "The Arctic Circle"
+    ],
+    "ltiShareToken": "",
+    "regions": [
+      "Norway"
+    ]
   },
   {
     "slug": "antarctic-explorer",
@@ -131,7 +224,15 @@
     "imageAlt": "Travelers in an expedition boat among icebergs",
     "featured": false,
     "summary": "Purpose-built expedition ships, Viking Octantis and Viking Polaris, with scientists on board and small boats for landings among the ice.",
-    "highlights": ["Drake Passage crossing", "Zodiac landings", "Penguin and whale colonies", "Onboard science lab"],
-    "ltiShareToken": ""
+    "highlights": [
+      "Drake Passage crossing",
+      "Zodiac landings",
+      "Penguin and whale colonies",
+      "Onboard science lab"
+    ],
+    "ltiShareToken": "",
+    "regions": [
+      "Antarctica"
+    ]
   }
 ]

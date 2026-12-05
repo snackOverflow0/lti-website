@@ -90,3 +90,79 @@ document.querySelectorAll('[data-select]').forEach((i) => i.addEventListener('fo
   document.addEventListener('change', (e) => sync(e.target, true), true);
   document.addEventListener('invalid', (e) => { announced.add(e.target); sync(e.target); }, true);
 })();
+
+// Announcement bar: remembers a dismissal in this browser (storage can be unavailable, so it's optional).
+(() => {
+  const bar = document.querySelector('[data-announce]'); if (!bar) return;
+  const key = `lti-announce-${bar.dataset.announce}`;
+  try { if (localStorage.getItem(key)) bar.hidden = true; } catch { /* no storage */ }
+  bar.querySelector('.announce__close')?.addEventListener('click', () => {
+    bar.hidden = true;
+    try { localStorage.setItem(key, '1'); } catch { /* no storage */ }
+  });
+})();
+
+// Hero video: plays only when the visitor hasn't asked for reduced motion, pauses off screen,
+// and has a visible pause/play button (WCAG 2.2.2).
+(() => {
+  const video = document.querySelector('[data-hero-video]');
+  const btn = document.querySelector('[data-hero-toggle]');
+  if (!video || !btn) return;
+  btn.hidden = false;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let userPaused = reduce.matches;
+  const sync = () => {
+    const paused = video.paused;
+    btn.setAttribute('aria-pressed', String(paused));
+    btn.setAttribute('aria-label', paused ? 'Background video paused. Play' : 'Pause the background video');
+  };
+  const play = () => { const p = video.play(); if (p) p.catch(() => sync()); };
+  video.addEventListener('play', sync); video.addEventListener('pause', sync);
+  btn.addEventListener('click', () => { if (video.paused) { userPaused = false; play(); } else { userPaused = true; video.pause(); } });
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !userPaused) play(); else if (!e.isIntersecting) video.pause();
+  }, { threshold: 0.1 }).observe(video);
+  if (!userPaused) { video.preload = 'auto'; play(); }
+  sync();
+})();
+
+// Carousels: scroll-snap tracks with previous/next buttons, dots or a "1 / 3" counter.
+document.querySelectorAll('[data-carousel]').forEach((root) => {
+  const track = root.querySelector('.carousel__track'); if (!track) return;
+  const slides = [...track.children];
+  const prev = root.querySelector('[data-prev]'), next = root.querySelector('[data-next]');
+  const dots = root.querySelector('.dots'), count = root.querySelector('.count');
+  const label = root.dataset.label || 'Slides';
+  track.setAttribute('role', 'region');
+  track.setAttribute('aria-roledescription', 'carousel');
+  slides.forEach((s, i) => { s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', 'slide'); s.setAttribute('aria-label', `${i + 1} of ${slides.length}`); });
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  const step = () => (slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth);
+  const current = () => Math.round(track.scrollLeft / Math.max(1, step()));
+  const goTo = (i) => track.scrollTo({ left: Math.max(0, Math.min(i, slides.length - 1)) * step(), behavior });
+  if (dots) {
+    slides.forEach((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-label', `${label}: slide ${i + 1}`);
+      b.addEventListener('click', () => goTo(i));
+      dots.append(b);
+    });
+  }
+  const update = () => {
+    const max = track.scrollWidth - track.clientWidth - 2;
+    const i = current();
+    if (prev) prev.disabled = track.scrollLeft <= 2;
+    if (next) next.disabled = track.scrollLeft >= max;
+    dots?.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+    if (count) count.textContent = `${Math.min(i + 1, slides.length)} / ${slides.length}`;
+  };
+  prev?.addEventListener('click', () => goTo(current() - 1));
+  next?.addEventListener('click', () => goTo(current() + 1));
+  track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current() + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current() - 1); }
+  });
+  addEventListener('resize', update);
+  update();
+});

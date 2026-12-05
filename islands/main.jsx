@@ -6,8 +6,6 @@ import { createRoot } from 'react-dom/client';
 const registry = {
   HeroTitle: () => import('./HeroTitle.jsx'),
   PortsRibbon: () => import('./PortsRibbon.jsx'),
-  Spotlight: () => import('./Spotlight.jsx'),
-  RiverWaves: () => import('./RiverWaves.jsx'),
 };
 
 async function mount(el) {

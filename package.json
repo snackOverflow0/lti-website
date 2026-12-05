@@ -5,7 +5,7 @@
   "description": "Luxury Travel Institute public website",
   "main": "server.js",
   "scripts": {
-    "build": "node scripts/brand.mjs && node build.mjs",
+    "build": "node scripts/brand.mjs && node scripts/media.mjs && node build.mjs",
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test test/*.test.js"
