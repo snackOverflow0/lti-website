@@ -74,8 +74,8 @@ p { margin: 0 0 1em; max-width: 68ch; text-wrap: pretty; }
 .phone { opacity: .85; white-space: nowrap; }
 .menu-btn { display: none; margin-left: auto; width: 44px; height: 44px; place-content: center; gap: 7px; background: none; border: 0; cursor: pointer; padding: 0; }
 .menu-btn span { display: block; width: 24px; height: 1.5px; background: var(--fog); transition: transform .2s; }
-.menu-btn[aria-expanded="true"] span:first-child { transform: translateY(4.25px) rotate(45deg); }
-.menu-btn[aria-expanded="true"] span:last-child { transform: translateY(-4.25px) rotate(-45deg); }
+.masthead:has(#mobile-menu:popover-open) .menu-btn span:first-child { transform: translateY(4.25px) rotate(45deg); }
+.masthead:has(#mobile-menu:popover-open) .menu-btn span:last-child { transform: translateY(-4.25px) rotate(-45deg); }
 /* Mobile menu: a popover in the top layer (light-dismiss and Esc for free), sliding in from the top */
 .menu__panel { position: fixed; inset: 84px 0 auto 0; width: 100%; max-width: none; margin: 0; border: 0; border-top: 1px solid rgba(159,179,200,.25); background: var(--abyss); padding: .5rem 1.25rem 1.5rem; flex-direction: column; color: var(--fog); }
 .menu__panel:popover-open { display: flex; }
