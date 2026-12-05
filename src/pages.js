@@ -159,7 +159,7 @@ ${body}
     </div>
   </div>
 </footer>
-<a class="pill pill--navy to-top" href="#top">${ICON.up} Back to top</a>
+<a class="pill to-top" href="#top">${ICON.up} Back to top</a>
 <script src="/js/site.js?v=${V}" defer></script>
 </body>
 </html>`;
