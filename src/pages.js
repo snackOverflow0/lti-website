@@ -1,7 +1,13 @@
 'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
 const site = require('../content/site.json');
 const voyages = require('../content/voyages.json');
 
+// LTI logo, built at deploy time by scripts/brand.mjs. Missing locally or if the build couldn't fetch it.
+const BRAND = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'img', 'brand', 'brand.json'), 'utf8')); } catch { return null; } })();
+const BRAND_V = BRAND ? encodeURIComponent(BRAND.builtAt) : '';
+const logoImg = (cls = '') => `<picture><source srcset="/img/brand/lti-logo-light.webp?v=${BRAND_V}" type="image/webp"><img class="${cls}" src="/img/brand/lti-logo-light.png?v=${BRAND_V}" alt="Luxury Travel Institute" width="${BRAND.width}" height="${BRAND.height}"></picture>`;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const img = (id, w = 1200) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70`;
 const srcset = (id) => [480, 800, 1200, 1800].map((w) => `${img(id, w)} ${w}w`).join(', ');
@@ -37,7 +43,7 @@ function layout({ title, description, body, active = '', base = '', bodyClass = 
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0B1F3A">
-<link rel="icon" href="/img/mark.svg" type="image/svg+xml">
+${BRAND ? `<link rel="icon" href="/img/brand/favicon-64.png?v=${BRAND_V}" type="image/png">\n<link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png?v=${BRAND_V}">` : '<link rel="icon" href="/img/mark.svg" type="image/svg+xml">'}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
@@ -49,10 +55,10 @@ function layout({ title, description, body, active = '', base = '', bodyClass = 
 <a class="skip" href="#main">Skip to content</a>
 <header class="masthead">
   <div class="wrap masthead__row">
-    <a class="wordmark" href="/" aria-label="${esc(site.name)} home">
+    ${BRAND ? `<a class="wordmark wordmark--logo" href="/">${logoImg('wordmark__logo')}</a>` : `<a class="wordmark" href="/" aria-label="${esc(site.name)} home">
       <img src="/img/mark.svg" alt="" width="34" height="34">
       <span>Luxury Travel<br>Institute</span>
-    </a>
+    </a>`}
     <nav class="nav" aria-label="Main">${nav}</nav>
     <div class="masthead__actions">
       <a class="phone" href="tel:${site.phoneHref}">${esc(site.phone)}</a>
@@ -70,7 +76,7 @@ ${body}
 <footer class="footer">
   <div class="wrap footer__grid">
     <div>
-      <p class="footer__name">${esc(site.name)}</p>
+      ${BRAND ? `<p class="footer__logo">${logoImg()}</p>` : `<p class="footer__name">${esc(site.name)}</p>`}
       <p>${esc(site.address.line1)}<br>${esc(site.address.city)}, ${esc(site.address.region)} ${esc(site.address.postal)}</p>
       <p><a href="tel:${site.phoneHref}">${esc(site.phone)}</a><br><a href="mailto:${esc(site.inquiryEmail)}">${esc(site.inquiryEmail)}</a></p>
     </div>
