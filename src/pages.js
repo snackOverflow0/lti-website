@@ -385,7 +385,7 @@ function home({ base, reviews }) {
   <div class="head-center wrap"><p class="eyebrow">Plan a voyage</p><h2 id="plan-h">Start with a conversation</h2><p class="lede">Tell us where you'd like to go and roughly when. An advisor will come back with sailing dates, cabin options and the perks that apply. Nothing is booked until you say so.</p></div>
   <div class="wrap" style="max-width:760px">${inquiryForm({ base, heading: 'Your inquiry' })}</div>
 </section>`;
-  return layout({ body, base, bodyClass: 'is-home', head: MEDIA ? '' : `<link rel="preload" as="image" href="${img(HERO_POSTER, 1800)}" imagesrcset="${srcset(HERO_POSTER)}" imagesizes="100vw" fetchpriority="high">` });
+  return layout({ body, base, bodyClass: 'is-home has-hero', head: MEDIA ? '' : `<link rel="preload" as="image" href="${img(HERO_POSTER, 1800)}" imagesrcset="${srcset(HERO_POSTER)}" imagesizes="100vw" fetchpriority="high">` });
 }
 
 function voyagesPage({ base, type = '', region = '', month = '' }) {
@@ -440,49 +440,128 @@ ${others.length ? `<section class="band band--tint"><div class="wrap"><h2 class=
   return layout({ title: v.title, description: v.summary, body, active: '/voyages', base, head: `<link rel="preload" as="image" href="${img(v.image, 1800)}" imagesrcset="${srcset(v.image)}" imagesizes="100vw" fetchpriority="high">` });
 }
 
+// Photo hero for inner pages: the transparent header sits on it, like the home video.
+function pageHero({ eyebrow = '', title, lede = '', image, alt = '', ctas = '', small = false }) {
+  return `<section class="phero${small ? ' phero--small' : ''}">
+  <img class="phero__img" src="${img(image, 1800)}" srcset="${srcset(image)}" sizes="100vw" alt="${esc(alt)}" fetchpriority="high">
+  <div class="phero__content">
+    ${eyebrow ? `<p class="phero__eyebrow">${esc(eyebrow)}</p>` : ''}
+    <h1>${title}</h1>
+    ${lede ? `<p class="phero__lede">${lede}</p>` : ''}
+    ${ctas ? `<div class="phero__ctas">${ctas}</div>` : ''}
+  </div>
+</section>`;
+}
+const heroPreload = (image) => `<link rel="preload" as="image" href="${img(image, 1800)}" imagesrcset="${srcset(image)}" imagesizes="100vw" fetchpriority="high">`;
+const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 function aboutPage({ base }) {
+  const HERO = 'photo-1692110899409-21f6d94c1d25';
+  const story = [
+    ['1981', 'Spring break trips', 'Andy Bailey starts LTI as a University of Florida student, selling spring break trips to his classmates.'],
+    ['Next', 'Summer in Europe', 'As his college years drift behind him, the trips grow into summers traveling through Europe.'],
+    ['Then', 'Honeymoons', 'Couples start trusting LTI with the most important trip of their lives.'],
+    ['Today', 'Rivers and oceans', 'Viking river, ocean and expedition voyages, booked as a Virtuoso member with perks for every client.'],
+    ['Always', 'New advisors', 'LTI trains young, ambitious people to build careers in luxury travel through the Travel MBA&trade;.'],
+  ];
   const body = `
-<section class="page-head"><div class="wrap"><h1>About Luxury Travel Institute</h1><p class="lede">${esc(site.mission)}</p></div></section>
-<section class="band band--tight">
-  <div class="wrap prose-grid">
-    <div class="prose">
-      <h2>How it started</h2>
-      <p>${esc(site.history)}</p>
-      <h2>What we value</h2>
-      <ul class="values">${site.values.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>
-    </div>
-    <aside class="aside-panel">
-      <h2>Virtuoso membership</h2>
-      <p>LTI is a member of Virtuoso&reg;, the leading luxury network of travel advisors and preferred partners: cruise lines, hotels and tour operators. Fewer than 1% of travel agencies are accepted.</p>
-      <ul>${site.virtuosoPerks.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-    </aside>
+${pageHero({ eyebrow: 'About us', title: 'A family company, planning journeys since 1981', lede: esc(site.mission), image: HERO, alt: 'A castle above the Rhine' })}
+
+<section class="band" aria-labelledby="story-h">
+  <div class="head-center wrap"><p class="eyebrow">Our story</p><h2 id="story-h">From spring break to the Danube</h2></div>
+  <div class="wrap">
+    <ol class="timeline">
+      ${story.map(([when, title, text]) => `<li><span class="timeline__when">${when}</span><h3>${title}</h3><p>${text}</p></li>`).join('')}
+    </ol>
   </div>
 </section>
-<section class="band band--navy"><div class="wrap cta-line"><h2>Ready when you are.</h2><a class="btn btn--light" href="/contact">Plan a voyage</a></div></section>`;
-  return layout({ title: 'About', body, active: '/about', base });
+
+<section class="values-band on-dark" aria-labelledby="values-h">
+  <div class="wrap">
+    <p class="eyebrow">What we value</p>
+    <h2 id="values-h" class="sr">What we value</h2>
+    <ul class="values-big">${site.values.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="virtuoso-h">
+  <div class="wrap split-static">
+    <div>
+      <p class="eyebrow" style="margin-left:0">Virtuoso&reg; member</p>
+      <h2 id="virtuoso-h">Fewer than 1% of agencies get in</h2>
+      <p class="lede">Virtuoso is the leading luxury network of travel advisors and preferred partners: cruise lines, hotels and tour operators. Membership opens doors for our clients:</p>
+      <ul class="checks">${site.virtuosoPerks.map((p) => `<li>${CHECK}<span>${esc(p)}</span></li>`).join('')}</ul>
+      <a class="pill pill--navy" href="/contact">Ask about perks for your sailing ${ICON.arrow}</a>
+    </div>
+    <img src="${img('photo-1712309405552-309c389a44cd', 1200)}" srcset="${srcset('photo-1712309405552-309c389a44cd')}" sizes="(max-width: 860px) 100vw, 50vw" alt="A cruise ship at sea at sunset" loading="lazy">
+  </div>
+</section>
+
+<section class="band band--tint" aria-labelledby="team-h">
+  <div class="head-center wrap"><p class="eyebrow">Gainesville, Florida</p><h2 id="team-h">The people who answer when you call</h2></div>
+  <div class="wrap team team--cards">
+    ${site.team.map((p) => `<figure class="person"><img src="${esc(p.photo)}" alt="Portrait of ${esc(p.name)}" loading="lazy" data-initials="${esc(p.name.split(' ').map((w) => w[0]).join(''))}"><figcaption><span>${esc(p.name)}</span>${esc(p.role)}</figcaption></figure>`).join('')}
+  </div>
+  <p class="head-center" style="margin:2.5rem auto 0"><a class="pill pill--outline" href="/team">Meet the team ${ICON.arrow}</a></p>
+</section>
+
+${ctaBand({ title: 'Ready when you are', text: 'Tell us where you would like to go. An advisor replies within one business day.', image: 'photo-1541343672885-9be56236302a' })}`;
+  return layout({ title: 'About', body, active: '/about', base, bodyClass: 'has-hero', head: heroPreload(HERO) });
+}
+
+// Full-bleed photo with a frosted card, used to close pages.
+function ctaBand({ title, text, image, href = '/contact', label = 'Plan a voyage' }) {
+  return `<section class="cta-band on-dark">
+  <img src="${img(image, 1800)}" srcset="${srcset(image)}" sizes="100vw" alt="" loading="lazy">
+  <div class="glass-card glass-card--cta"><h2>${esc(title)}</h2><p>${esc(text)}</p><a class="pill pill--white" href="${href}">${esc(label)} ${ICON.arrow}</a></div>
+</section>`;
 }
 
 function teamPage({ base }) {
   const body = `
-<section class="page-head"><div class="wrap"><h1>Our team</h1><p class="lede">The people who answer when you call, based at our office in Gainesville.</p></div></section>
-<section class="band band--tight"><div class="wrap team">
+<section class="page-head"><div class="wrap head-center"><p class="eyebrow">Gainesville, Florida</p><h1>Our team</h1><p class="lede">The people who answer when you call, based at our office on Newberry Road.</p></div></section>
+<section class="band band--tight"><div class="wrap team team--cards">
   ${site.team.map((p) => `<figure class="person"><img src="${esc(p.photo)}" alt="Portrait of ${esc(p.name)}" loading="lazy" data-initials="${esc(p.name.split(' ').map((w) => w[0]).join(''))}"><figcaption><span>${esc(p.name)}</span>${esc(p.role)}</figcaption></figure>`).join('')}
-</div></section>`;
+</div></section>
+${ctaBand({ title: 'Talk to an advisor', text: `Call ${site.phone} or send us a note. We reply within one business day.`, image: 'photo-1512470876302-972faa2aa9a4' })}`;
   return layout({ title: 'Our team', body, active: '/team', base });
 }
 
 function reviewsPage({ base, reviews }) {
+  const HERO = 'photo-1541343672885-9be56236302a';
   const avg = reviews.length ? (reviews.reduce((s, r) => s + Number(r.rating || 0), 0) / reviews.length).toFixed(1) : null;
+  const steps = [
+    ['You sail with LTI', 'Every reviewer booked a voyage through one of our advisors.'],
+    ['We send a private link', 'After you are home, we email a one-time link that only works for your booking.'],
+    ['Your review goes live', 'Our team checks it and publishes it here, marked as a verified LTI traveler.'],
+  ];
+  const wall = reviews.length
+    ? `<div class="wrap">
+        <p class="score">${stars(Math.round(avg))}<span><b>${avg}</b> average from ${reviews.length} verified review${reviews.length === 1 ? '' : 's'}</span></p>
+        <div class="reviews reviews--wall">${reviews.map(reviewItem).join('')}</div>
+      </div>`
+    : `<div class="wrap empty-card">
+        <div class="empty-card__quote" aria-hidden="true">&ldquo;</div>
+        <h2>The first reviews are on their way</h2>
+        <p>Reviews appear here after our travelers return home and share their voyage. Traveled with us recently? Look for the review link in your welcome-home email, or ask your advisor to send it again.</p>
+        <div class="phero__ctas" style="justify-content:center"><a class="pill pill--navy" href="/contact">Ask your advisor ${ICON.arrow}</a><a class="pill pill--outline" href="/voyages">Browse voyages ${ICON.arrow}</a></div>
+      </div>`;
   const body = `
-<section class="page-head"><div class="wrap">
-  <h1>Traveler reviews</h1>
-  <p class="lede">Only clients who traveled with LTI can write a review. After each trip we send a private, one-time link, so every review below comes from a real booking.</p>
-  ${avg ? `<p class="score">${stars(Math.round(avg))}<span>${avg} average from ${reviews.length} verified review${reviews.length === 1 ? '' : 's'}</span></p>` : ''}
-</div></section>
-<section class="band band--tight"><div class="wrap">
-  ${reviews.length ? `<div class="reviews reviews--wall">${reviews.map(reviewItem).join('')}</div>` : `<div class="empty"><h2>The first reviews are on their way</h2><p>Reviews appear here after our travelers return home and share their voyage. Traveled with us recently? Look for the review link in your welcome-home email, or <a href="/contact">ask your advisor</a> to send it again.</p></div>`}
-</div></section>`;
-  return layout({ title: 'Traveler reviews', body, active: '/reviews', base });
+${pageHero({ eyebrow: 'Testimonials', title: 'Traveler reviews', lede: 'Only clients who traveled with LTI can write a review, so every word here comes from a real booking.', image: HERO, alt: 'The Hungarian Parliament on the Danube in Budapest' })}
+
+<section class="band band--tight" aria-labelledby="how-h">
+  <div class="head-center wrap"><p class="eyebrow">Verified, every one</p><h2 id="how-h">How our reviews work</h2></div>
+  <ol class="wrap steps">
+    ${steps.map(([t, d], i) => `<li><span class="steps__n">${i + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}
+  </ol>
+</section>
+
+<section class="band band--tint" aria-label="Reviews">
+  ${wall}
+</section>
+
+${ctaBand({ title: 'Your next voyage starts here', text: 'Tell us where you would like to go, and an advisor will come back with dates, cabins and perks.', image: 'photo-1788341974829-1ef27a3a5976' })}`;
+  return layout({ title: 'Traveler reviews', body, active: '/reviews', base, bodyClass: 'has-hero', head: heroPreload(HERO) });
 }
 
 function reviewFormPage({ base, payload, token, error = '', values = {} }) {
@@ -524,60 +603,120 @@ function messagePage({ base, title, text, link = ['/', 'Back to the home page'] 
 }
 
 function careersPage({ base, sent }) {
-  const apply = (topic) => `<form class="apply" method="post" action="https://formsubmit.co/${esc(site.careersEmail)}" enctype="multipart/form-data">
-      <input type="hidden" name="_subject" value="Website application: ${esc(topic)}">
+  const HERO = 'photo-1752884991294-cd424478903a';
+  const apply = `<form class="apply" method="post" action="https://formsubmit.co/${esc(site.careersEmail)}" enctype="multipart/form-data">
+      <h2 class="inquiry__head">Apply</h2>
+      <input type="hidden" name="_subject" value="Website application: Careers page">
       <input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false">
       <input type="hidden" name="_next" value="${esc(base)}/careers?sent=1#apply">
-      <input type="hidden" name="position" value="${esc(topic)}">
+      <input type="hidden" name="position" value="Careers page">
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="field-row"><div class="field"><label>Name<input name="name" required autocomplete="name"></label></div><div class="field"><label>Email<input type="email" name="email" required autocomplete="email"></label></div></div>
       <div class="field-row"><div class="field"><label>Phone<input type="tel" name="phone" autocomplete="tel"></label></div><div class="field"><label>Position<select name="position_choice"><option>Travel advisor</option><option>Travel MBA&trade;</option><option>Presenter</option><option>Internship</option><option>Office support role</option></select></label></div></div>
       <div class="field"><label>Resume<input type="file" name="attachment" accept=".pdf,.doc,.docx"></label></div>
       <button class="btn btn--solid" type="submit">Send application</button>
     </form>`;
+  const paths = [
+    { id: 'advisor', title: 'Travel advisor', text: 'Run your own luxury travel business from anywhere, with LTI behind you.', tags: ['Work remotely', '50% commission'], image: 'photo-1712309405552-309c389a44cd', alt: 'A cruise ship at sea at sunset' },
+    { id: 'mba', title: 'Travel MBA&trade;', text: 'A 6-week guided program that starts your career in luxury travel.', tags: ['6 weeks', 'Scholarships'], image: 'photo-1512470876302-972faa2aa9a4', alt: 'An Amsterdam canal lined with historic buildings' },
+    { id: 'presenters', title: 'Presenters', text: 'Travel the U.S. presenting seminars and travel shows that bring in clients.', tags: ['$400 per presentation'], image: 'photo-1541343672885-9be56236302a', alt: 'The Hungarian Parliament on the Danube' },
+    { id: 'internships', title: 'Internships', text: 'College students learn the travel industry from the inside, and get to travel.', tags: ['College students'], image: 'photo-1640265225639-6cc10eddae74', alt: 'An aerial view of a river winding through a city' },
+  ];
+  const perks = [
+    ['Work from anywhere', 'All you need is an internet connection. Your phone is your office, and our online back office keeps clients, dates and commissions organized.'],
+    ['50% of every commission', 'On every booking, including air and travel insurance.'],
+    ['Leads from our presenters', 'LTI presenters hold seminars across the U.S. to bring in clients for our advisors.'],
+    ['A 24-hour back office', 'Forward the phone and head to the beach: our team supports you and your clients around the clock.'],
+    ['Training that never stops', 'Classroom and resort-weekend classes, virtual training, 24-hour mentoring, Virtuoso courses, FAM trips and ship inspections.'],
+  ];
+  const weeks = ['Intro to the Luxury Travel Institute and the anatomy of a sale', 'Air and insurance bootcamp', 'The excursion playbook', 'Travel planning and packaging 101', 'Vacation variety: exploring different types of travel', 'Next steps: starting your career in luxury travel'];
+  const roles = [
+    ['Air support specialist', 'Help advisors and clients plan the best air for each trip, work with airlines and consolidators, and rebook during cancellations.'],
+    ['Hotel support specialist', 'Plan the right accommodations, negotiate rates with hotels and resorts, and run site inspections.'],
+    ['Shore excursion specialist', 'Arrange meaningful shore excursions, negotiate contracts and check quality on the ground.'],
+    ['Document expeditor', 'Collect trip details, print documents and send each client their travel package and gifts.'],
+    ['Commission account specialist', 'Track commissions for our independent travel advisors.'],
+  ];
+  const benefits = ['Full health, eye and dental insurance', 'Travel stipends and allowances', 'Bucket-list bonuses', 'Matching 401(k)', 'Wellness program and retreats', 'Meals by our executive chef', 'The chance to travel'];
   const body = `
-<section class="page-head"><div class="wrap">
-  <h1>Careers at LTI</h1>
-  <p class="lede">Work while you see the world. LTI is a 45-year-old family company that trains ambitious people to build careers in luxury travel.</p>
-  ${sent ? '<p class="alert alert--ok" role="status">Application sent. We will be in touch soon.</p>' : ''}
-  <nav class="filters" aria-label="On this page"><a href="#advisor">Travel advisor</a><a href="#mba">Travel MBA&trade;</a><a href="#presenters">Presenters</a><a href="#internships">Internships</a><a href="#openings">Office roles</a><a href="#apply">Apply</a></nav>
-</div></section>
+${pageHero({ eyebrow: 'Careers at LTI', title: 'Work while you see the world', lede: 'Join a family company that has trained ambitious people for careers in luxury travel since 1981.', image: HERO, alt: 'A harbor filled with yachts', ctas: `<a class="pill pill--white" href="#apply">Apply now ${ICON.arrow}</a><a class="pill pill--light" href="#mba">Travel MBA&trade; ${ICON.arrow}</a>` })}
+${sent ? `<div class="wrap" style="margin-top:2rem"><p class="alert alert--ok" role="status">Application sent. We will be in touch soon.</p></div>` : ''}
 
-<section class="band band--tight" id="advisor"><div class="wrap prose-grid">
-  <div class="prose">
-    <h2>Become a travel advisor</h2>
-    <p>Start your travel business with LTI. All you need is an internet connection: work from home, on vacation, or anywhere in the world, with our online office to organize clients, dates and commissions.</p>
-    <p>Advisors earn 50% of the commission on every booking, including air and insurance. We help generate leads through our presenters, and our 24-hour back office supports you and your clients.</p>
-    <h3>Training</h3>
-    <p>Classroom and resort-weekend classes, on-the-job and virtual training, 24-hour mentoring, Virtuoso's online course for new advisors, and FAM trips and ship inspections so you can sell from experience.</p>
+<section class="band" aria-labelledby="paths-h">
+  <div class="head-center wrap"><p class="eyebrow">Four ways in</p><h2 id="paths-h">Find your path</h2></div>
+  <div class="wrap grid-paths">
+    ${paths.map((p) => `<article class="vcard">
+      <a class="vcard__media" href="#${p.id}-detail"><img src="${img(p.image, 800)}" srcset="${srcset(p.image)}" sizes="(max-width: 640px) 90vw, 320px" alt="${esc(p.alt)}" loading="lazy"><h3 class="vcard__title">${p.title}</h3></a>
+      <div class="vcard__body"><p class="vcard__sum">${p.text}</p><ul class="tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      <div class="vcard__foot"><span></span><a class="pill pill--navy" href="#${p.id}-detail" aria-label="Learn more: ${p.title.replace(/&trade;/, '')}">Learn more ${ICON.arrow}</a></div></div>
+    </article>`).join('')}
   </div>
-  <aside class="aside-panel"><h2>Advisor questions</h2>${site.faq.filter((f) => f.audience === 'advisors').map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</aside>
-</div></section>
+</section>
 
-<section class="band band--fog" id="mba"><div class="wrap">
-  <h2 class="section-title">Travel MBA&trade;</h2>
-  <p class="lede">A 6-week guided program that introduces young travel professionals to luxury travel. Classes run Mondays and Wednesdays, 8 to 9 pm. Program cost is $9,789, with full scholarships for university students who qualify.</p>
-  <ol class="syllabus">
-    <li><span>Week 1</span>Intro to the Luxury Travel Institute and the anatomy of a sale</li>
-    <li><span>Week 2</span>Air and insurance bootcamp</li>
-    <li><span>Week 3</span>The excursion playbook</li>
-    <li><span>Week 4</span>Travel planning and packaging 101</li>
-    <li><span>Week 5</span>Vacation variety: exploring different types of travel</li>
-    <li><span>Week 6</span>Next steps: starting your career in luxury travel</li>
-  </ol>
-</div></section>
+<section class="band band--tint" id="advisor-detail" aria-labelledby="adv-h">
+  <div class="wrap split-static">
+    <div>
+      <p class="eyebrow" style="margin-left:0">Travel advisor</p>
+      <h2 id="adv-h">Start your travel business with LTI</h2>
+      <ul class="perks">${perks.map(([t, d]) => `<li>${CHECK}<div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ul>
+      <a class="pill pill--navy" href="#apply">Apply to be an advisor ${ICON.arrow}</a>
+    </div>
+    <img src="${img('photo-1696537380062-e6275d9a3c8e', 1200)}" srcset="${srcset('photo-1696537380062-e6275d9a3c8e')}" sizes="(max-width: 860px) 100vw, 50vw" alt="A cruise ship in a fjord" loading="lazy">
+  </div>
+</section>
 
-<section class="band band--tight"><div class="wrap three">
-  <div id="presenters"><h2>Presenters</h2><p>Presenters travel to cities across the U.S. to hold seminars and travel shows, sharing our travel products with potential clients and generating leads for our advisors. If you enjoy public speaking and travel, this is the job for you. $400 per presentation, up to $2,800 per week.</p></div>
-  <div id="internships"><h2>Internships</h2><p>College students learn the travel industry from the inside: marketing materials, itineraries, destination research, and helping our office manager. Interns observe and assist at seminars and travel shows, and get the chance to travel.</p></div>
-  <div id="openings"><h2>Office roles</h2><p>Base $52,000 plus bonuses on entry-level positions: air support specialist, hotel support specialist, shore excursion specialist, document expeditor and commission account specialist. Benefits include health, eye and dental insurance, travel stipends and a matching 401(k).</p></div>
-</div></section>
+<section class="band band--navy on-dark" id="mba-detail" aria-labelledby="mba-h">
+  <div class="wrap">
+    <div class="mba-head">
+      <div><p class="eyebrow" style="margin-left:0;color:#B9C7D6" id="mba">Travel MBA&trade;</p><h2 id="mba-h">Six weeks to a career in luxury travel</h2></div>
+      <ul class="tags tags--dark"><li>Mondays and Wednesdays, 8 to 9 pm</li><li>$9,789</li><li>Full scholarships for university students who qualify</li></ul>
+    </div>
+    <ol class="weeks">${weeks.map((w, i) => `<li><span>Week ${i + 1}</span><p>${w}</p></li>`).join('')}</ol>
+    <p style="margin-top:2.5rem"><a class="pill pill--white" href="#apply">Apply for the Travel MBA&trade; ${ICON.arrow}</a></p>
+  </div>
+</section>
 
-<section class="band band--navy" id="apply"><div class="wrap plan">
-  <div class="plan__copy"><h2>Apply</h2><p>Send your details and resume. Andy Bailey's team reviews every application.</p><p>Questions? Email <a href="mailto:${esc(site.careersEmail)}">${esc(site.careersEmail)}</a>.</p></div>
-  ${apply('Careers page')}
-</div></section>`;
-  return layout({ title: 'Careers and Travel MBA', body, active: '/careers', base });
+<section class="band" aria-labelledby="more-h">
+  <div class="head-center wrap"><p class="eyebrow">More roles</p><h2 id="more-h">On the road and in the office</h2></div>
+  <div class="wrap duo">
+    <article class="duo__card" id="presenters-detail">
+      <h3>Presenters</h3>
+      <p>While our advisors look after clients, presenters travel to cities across the U.S., holding seminars and travel shows several times a week. You share our travel products and your own stories from the road, and generate leads for every advisor. If you enjoy public speaking and travel, this is the job for you.</p>
+      <ul class="tags"><li>$400 per presentation</li><li>Up to $2,800 per week</li></ul>
+    </article>
+    <article class="duo__card" id="internships-detail">
+      <h3>Internships</h3>
+      <p>Interns create marketing materials and itineraries, research destinations, help our office manager, and observe and assist at seminars and travel shows. Most importantly, interns get the opportunity to travel.</p>
+      <ul class="tags"><li>For college students</li></ul>
+    </article>
+  </div>
+  <div class="wrap roles" id="openings">
+    <div class="roles__head"><h3>Office roles in Gainesville</h3><ul class="tags"><li class="tag--strong">Base $52,000 + bonuses</li><li>Entry level</li></ul></div>
+    <ul class="roles__list">${roles.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul>
+    <p class="roles__benefits-label">Benefits</p>
+    <ul class="tags">${benefits.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+  </div>
+</section>
+
+<section class="band band--tint" aria-labelledby="faq-h">
+  <div class="wrap faq-grid">
+    <div><p class="eyebrow" style="margin-left:0">For advisors</p><h2 id="faq-h">Questions we hear most</h2><p class="lede">Something else? Email <a href="mailto:${esc(site.careersEmail)}">${esc(site.careersEmail)}</a>.</p></div>
+    <div>${site.faq.filter((f) => f.audience === 'advisors').map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
+  </div>
+</section>
+
+<section class="band" id="apply" aria-label="Apply">
+  <div class="wrap split-static split-static--form">
+    <div>
+      <p class="eyebrow" style="margin-left:0">Join our team</p>
+      <h2>Send us your application</h2>
+      <p class="lede">Tell us a little about yourself and attach your resume. Andy Bailey's team reviews every application.</p>
+      <img src="${img(HERO, 1200)}" srcset="${srcset(HERO)}" sizes="(max-width: 860px) 100vw, 45vw" alt="" loading="lazy">
+    </div>
+    ${apply}
+  </div>
+</section>`;
+  return layout({ title: 'Careers and Travel MBA', body, active: '/careers', base, bodyClass: 'has-hero', head: heroPreload(HERO) });
 }
 
 function faqPage({ base }) {
