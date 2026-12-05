@@ -208,19 +208,19 @@ p { margin: 0 0 1em; max-width: 68ch; text-wrap: pretty; }
 
 /* Discover: full-bleed photos with a frosted card */
 .discover .carousel__track { grid-auto-columns: 100%; }
-.slide { position: relative; height: clamp(520px, 78vh, 760px); display: grid; place-items: center; padding: 2rem 1rem; overflow: hidden; isolation: isolate; }
+.slide { position: relative; min-height: clamp(560px, 80vh, 780px); display: grid; place-items: center; padding: 3rem 1rem; overflow: hidden; isolation: isolate; }
 .slide > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 .slide::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(6,20,41,.55), rgba(6,20,41,.2) 70%), linear-gradient(180deg, rgba(6,20,41,0) 60%, rgba(6,20,41,.55)); }
 .glass-card { width: min(100%, 440px); padding: 1.25rem 1.25rem 1.6rem; border-radius: 14px; text-align: center; color: #fff; background: rgba(6, 20, 41, .7); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(24px) saturate(1.1); -webkit-backdrop-filter: blur(24px) saturate(1.1); box-shadow: 0 30px 60px -30px rgba(6,20,41,.6); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass-card { background: rgba(6,20,41,.82); } }
-.glass-card__img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; margin-bottom: 1.1rem; }
+.glass-card__img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 6px; margin-bottom: 1.1rem; }
 .glass-card h3 { font-size: 1.6rem; margin-bottom: .3rem; }
 .glass-card .route-line { color: #D6DFEA; font-size: .92rem; margin: 0 auto .7rem; }
 .glass-card p { color: #fff; font-size: .98rem; margin: 0 auto 1.2rem; }
-.discover .carousel__ui { position: absolute; left: 50%; bottom: 1.5rem; translate: -50% 0; gap: 1.1rem; padding: .45rem .5rem .45rem 1.2rem; border-radius: 999px; color: #fff; background: rgba(6,20,41,.6); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.discover .round { width: 42px; height: 42px; }
-.discover .dots button { opacity: .5; }
-.discover .dots button[aria-current="true"] { opacity: 1; }
+.discover .carousel__ui { width: min(100% - 2.5rem, var(--wrap)); margin: 1.4rem auto 0; color: var(--ink); }
+.discover .carousel__ui .round { border-color: var(--ink); color: var(--ink); }
+.discover .carousel__ui .round:hover { background: var(--ink); color: #fff; }
+.discover .carousel__ui .round[disabled] { background: transparent; color: var(--ink); }
 
 /* Traveling with LTI: text left, photo right */
 .split .carousel__track { grid-auto-columns: 100%; }
