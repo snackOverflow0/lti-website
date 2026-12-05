@@ -1,0 +1,44 @@
+{
+  "name": "Luxury Travel Institute",
+  "shortName": "LTI",
+  "founded": 1981,
+  "phone": "(352) 278-1595",
+  "phoneHref": "+13522781595",
+  "inquiryEmail": "chloe@luxurytravelinstitute.com",
+  "careersEmail": "andy.bailey@luxurytravelinstitute.com",
+  "address": {
+    "line1": "5200 Newberry Road, Suite E5",
+    "city": "Gainesville",
+    "region": "FL",
+    "postal": "32607",
+    "country": "United States",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=5200+Newberry+Road+Suite+E5+Gainesville+FL+32607"
+  },
+  "advisorLogin": "https://traveladvisor.pro",
+  "mission": "Luxury Travel Institute is a travel advising company that aims to guide and grow its advisors' business within luxury travel while exceeding client expectations.",
+  "history": "Andy Bailey started Luxury Travel Institute in 1981 as a student at the University of Florida, selling spring break trips to his classmates. As his college years drifted behind him, the company grew with him: summer trips through Europe, honeymoons, and today the great river and ocean voyages of Viking and other luxury lines. LTI also trains young, ambitious people to start careers in luxury travel.",
+  "values": ["Quality and customer service", "Communication", "Flexibility", "Excellence", "Honesty"],
+  "virtuosoPerks": [
+    "Perks reserved for Virtuoso travelers, such as onboard credits and upgrades when available",
+    "A dedicated onboard host and welcome reception on Virtuoso Voyages sailings",
+    "Rare access to experiences that aren't sold to the public",
+    "An advisor with a worldwide network of hotel, cruise and tour partners"
+  ],
+  "team": [
+    { "name": "Andy Bailey", "role": "President", "photo": "https://img1.wsimg.com/isteam/ip/71caaa67-fb1e-4528-812d-0a9d2a771d50/IMG_8807.PNG/:/cr=t:49.63%25,l:18.57%25,w:29.94%25,h:13.84%25/rs=w:730,h:730,cg:true,m" },
+    { "name": "Caroline Fowler", "role": "Office Manager", "photo": "https://img1.wsimg.com/isteam/ip/71caaa67-fb1e-4528-812d-0a9d2a771d50/hwssprcampaigns-2.jpeg/:/cr=t:27.91%25,l:33.97%25,w:33.03%25,h:49.5%25/rs=w:730,h:730,cg:true,m" },
+    { "name": "Anisa Gjini", "role": "Travel Advisor", "photo": "https://img1.wsimg.com/isteam/ip/71caaa67-fb1e-4528-812d-0a9d2a771d50/anisa-abdfc64.jpg/:/cr=t:1.54%25,l:0%25,w:100%25,h:79.62%25/rs=w:365,h:365,cg:true" },
+    { "name": "Hannah Cortelli", "role": "Travel Advisor", "photo": "https://img1.wsimg.com/isteam/ip/71caaa67-fb1e-4528-812d-0a9d2a771d50/IMG_6346.jpeg/:/cr=t:15.2%25,l:14.44%25,w:68.06%25,h:70.43%25/rs=w:730,h:730,cg:true,m" }
+  ],
+  "faq": [
+    { "q": "What does it cost to plan with an advisor?", "a": "Nothing extra for most cruises. You pay the cruise line's fare, and the line pays us. Virtuoso perks are added at no charge when they apply to your sailing." },
+    { "q": "Which cruise lines do you book?", "a": "We book mostly Viking river, ocean and expedition voyages. As a full-service agency, we also book other luxury cruise lines, tours, hotels and resorts." },
+    { "q": "Can you arrange flights and travel insurance?", "a": "Yes. We book air and travel protection with the voyage, and our back office watches your flights while you travel." },
+    { "q": "What happens after I send an inquiry?", "a": "An advisor writes back within one business day with sailing dates, cabin options and any perks that apply. Nothing is booked until you say so." },
+    { "q": "What does it mean to join a host agency?", "a": "Joining a host agency gives you a network of other advisors, help with leads, training, tools and ongoing education. Through LTI you also get client relations support and our back office.", "audience": "advisors" },
+    { "q": "What is the commission structure for advisors?", "a": "On every booking, the travel advisor receives 50% of the commission. This includes insurance and air fare.", "audience": "advisors" },
+    { "q": "How often do advisors get paid?", "a": "Commission on a trip is paid after the clients return from their vacation.", "audience": "advisors" },
+    { "q": "Does LTI provide leads?", "a": "Yes. LTI employs presenters who travel and hold seminars to generate leads for all of its advisors.", "audience": "advisors" },
+    { "q": "Do advisors have to use LTI's CRM?", "a": "Yes. All bookings must be kept up to date in LTI's back office (traveladvisor.pro) for commissions to be paid.", "audience": "advisors" }
+  ]
+}

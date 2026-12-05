@@ -1,0 +1,113 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lti-site-'));
+process.env.DATA_DIR = tmp;
+process.env.REVIEW_SECRET = 'test-secret';
+process.env.ADMIN_PASSWORD = 'pw';
+process.env.PORT = '0';
+delete process.env.SUPABASE_URL;
+
+const { createInvite, verifyInvite } = require('../src/tokens');
+const { server } = require('../server');
+
+let base;
+test.before(() => new Promise((r) => server.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; r(); })));
+test.after(() => server.close());
+
+const auth = { Authorization: 'Basic ' + Buffer.from('admin:pw').toString('base64') };
+const form = (o) => ({ method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o).toString(), redirect: 'manual' });
+
+test('invite tokens verify, and reject tampering and expiry', () => {
+  const { token, payload } = createInvite({ name: 'Amy Yu', email: 'Amy@Example.com', trip: 'Rhine Getaway' }, 's');
+  const ok = verifyInvite(token, 's');
+  assert.ok(ok.ok); assert.strictEqual(ok.payload.e, 'amy@example.com'); assert.strictEqual(ok.payload.i, payload.i);
+  assert.strictEqual(verifyInvite(token, 'other').reason, 'bad-signature');
+  const [p, s] = token.split('.');
+  const forged = Buffer.from(JSON.stringify({ ...payload, n: 'Mallory' })).toString('base64url');
+  assert.strictEqual(verifyInvite(`${forged}.${s}`, 's').reason, 'bad-signature');
+  assert.strictEqual(verifyInvite('junk', 's').reason, 'malformed');
+  const old = createInvite({ name: 'Old', days: -1 }, 's');
+  assert.strictEqual(verifyInvite(old.token, 's').reason, 'expired');
+  assert.ok(p);
+});
+
+test('PHP link format matches (if php is installed)', (t) => {
+  let php; try { php = execFileSync('which', ['php']).toString().trim(); } catch { return t.skip('php not installed'); }
+  const out = execFileSync(php, ['-r', `require '${path.join(__dirname, '..', 'docs', 'lti-review-link.php')}'; echo lti_review_link('Amy Yu','a@b.com','Rhine Getaway','Oct 2026','s');`]).toString();
+  const token = out.split('/review/')[1];
+  assert.ok(verifyInvite(token, 's').ok);
+});
+
+test('every public page renders', async () => {
+  for (const p of ['/', '/voyages', '/voyages?type=River', '/voyages/rhine-getaway', '/voyages/antarctic-explorer', '/about', '/team', '/reviews', '/careers', '/faq', '/contact', '/thanks', '/sitemap.xml', '/robots.txt', '/healthz', '/css/site.css', '/js/site.js', '/img/mark.svg']) {
+    const r = await fetch(base + p);
+    assert.strictEqual(r.status, 200, p);
+  }
+  assert.strictEqual((await fetch(base + '/nope')).status, 404);
+  assert.strictEqual((await fetch(base + '/voyages/nope')).status, 404);
+  assert.strictEqual((await fetch(base + '/../server.js')).status, 404);
+});
+
+test('admin needs the password', async () => {
+  assert.strictEqual((await fetch(base + '/admin')).status, 401);
+  assert.strictEqual((await fetch(base + '/admin', { headers: auth })).status, 200);
+  const r = await fetch(base + '/admin/invite', { ...form({ name: 'X' }) });
+  assert.strictEqual(r.status, 401);
+});
+
+test('review flow: invite, submit once, moderate, publish', async () => {
+  const r1 = await fetch(base + '/admin/invite', { ...form({ name: 'Brenda Brostek', email: 'b@x.com', trip: 'Danube Waltz', month: 'Sep 2026' }), headers: { ...form({}).headers, ...auth } });
+  assert.strictEqual(r1.status, 303);
+  const link = decodeURIComponent(r1.headers.get('location').split('link=')[1]);
+  const token = link.split('/review/')[1];
+
+  const page = await (await fetch(base + '/review/' + token)).text();
+  assert.match(page, /Welcome home, Brenda/);
+  assert.match(page, /value="Brenda B\."/);
+
+  const bad = await fetch(base + '/review/' + token, form({ rating: '5', body: 'short', display_name: 'B', consent: 'yes' }));
+  assert.strictEqual(bad.status, 422);
+
+  const body = 'Our advisor found us a veranda cabin and handled every flight change. Vienna was a dream.';
+  const good = await fetch(base + '/review/' + token, form({ rating: '5', title: 'Flawless', body, display_name: 'Brenda B.', trip: 'Danube Waltz', consent: 'yes' }));
+  assert.strictEqual(good.status, 200);
+  assert.match(await good.text(), /Thank you for your review/);
+
+  const again = await fetch(base + '/review/' + token, form({ rating: '4', body, display_name: 'Brenda B.', consent: 'yes' }));
+  assert.match(await again.text(), /already in/);
+  assert.match(await (await fetch(base + '/review/' + token)).text(), /already in/);
+
+  assert.doesNotMatch(await (await fetch(base + '/reviews')).text(), /Flawless/); // pending
+  const data = JSON.parse(fs.readFileSync(path.join(tmp, 'lti-site-data.json'), 'utf8'));
+  assert.strictEqual(data.reviews.length, 1);
+  const id = data.reviews[0].id;
+  const pub = await fetch(base + '/admin/reviews/' + id, { ...form({ status: 'published' }), headers: { ...form({}).headers, ...auth } });
+  assert.strictEqual(pub.status, 303);
+  const wall = await (await fetch(base + '/reviews')).text();
+  assert.match(wall, /Flawless/); assert.match(wall, /Verified LTI traveler, Danube Waltz/);
+  assert.match(await (await fetch(base + '/')).text(), /What our travelers say/);
+  assert.doesNotMatch(wall, /b@x\.com/); // client email never public
+});
+
+test('forged review links are refused', async () => {
+  const { token } = createInvite({ name: 'Eve' }, 'wrong-secret');
+  const r = await fetch(base + '/review/' + token);
+  assert.strictEqual(r.status, 400);
+  const p = await fetch(base + '/review/' + token, form({ rating: '5', body: 'x'.repeat(40), display_name: 'Eve', consent: 'yes' }));
+  assert.strictEqual(p.status, 400);
+});
+
+test('inquiries are logged and validated', async () => {
+  const bad = await fetch(base + '/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'A', email: 'nope' }) });
+  assert.strictEqual(bad.status, 400);
+  const ok = await fetch(base + '/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Chris', email: 'c@x.com', cruiseType: 'Rhine Getaway', departure: 'Fall 2027', message: '<script>x</script>' }) });
+  assert.strictEqual(ok.status, 200);
+  const admin = await (await fetch(base + '/admin', { headers: auth })).text();
+  assert.match(admin, /Chris/); assert.match(admin, /&lt;script&gt;/);
+});

@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: lti-website
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SITE_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: REVIEW_SECRET
+        generateValue: true
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: REVIEWS_AUTO_PUBLISH
+        value: "false"
+      - key: LTI_URL
+        value: https://traveladvisor.pro
