@@ -6,7 +6,8 @@ export default function RiverWaves() {
     <Waves
       lineColor="rgba(159, 179, 200, 0.28)"
       accentColor="rgba(214, 194, 158, 0.55)"
-      spacing={14}
+      rotation={90}
+      spacing={16}
       amplitude={26}
       speed={0.45}
       mouseRadius={160}

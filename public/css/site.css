@@ -153,12 +153,15 @@ p { margin: 0 0 1em; max-width: 68ch; text-wrap: pretty; }
 @media (max-width: 860px) { .three { grid-template-columns: 1fr; } }
 
 /* ---------- ports ribbon (React Bits CurvedLoop) ---------- */
-.ribbon { background: var(--abyss); color: var(--fog); padding: .5rem 0 1.25rem; border-top: 1px solid rgba(214,194,158,.25); }
+.ribbon { background: var(--abyss); color: var(--fog); padding: 1.5rem 0 2.25rem; border-top: 1px solid rgba(214,194,158,.25); }
 .ribbon__inner { position: relative; }
+.ribbon .curved-loop-jacket { min-height: 0; }
+.ribbon .curved-loop-svg { text-transform: none; }
+.reasons .spotlight-card { border-radius: 6px; padding: 2rem; }
 .ribbon__text { font-family: var(--serif); fill: var(--fog); }
 .ribbon__static { margin: 0 auto; padding: 1.4rem 1.25rem; max-width: none; text-align: center; font: 300 1.4rem/1.6 var(--serif); color: var(--fog); }
 .ribbon__static span { color: var(--champagne); }
-.ribbon__pause { position: absolute; right: max(1.25rem, calc((100vw - var(--wrap)) / 2)); bottom: -.4rem; background: transparent; color: var(--chart); border: 1px solid rgba(159,179,200,.4); border-radius: 99px; padding: .3rem .85rem; font: 500 .8rem var(--sans); cursor: pointer; }
+.ribbon__pause { position: absolute; right: max(1.25rem, calc((100vw - var(--wrap)) / 2)); bottom: -1.4rem; background: transparent; color: var(--chart); border: 1px solid rgba(159,179,200,.4); border-radius: 99px; padding: .3rem .85rem; font: 500 .8rem var(--sans); cursor: pointer; }
 .ribbon__pause:hover { color: var(--fog); border-color: var(--fog); }
 
 /* ---------- reasons (React Bits SpotlightCard) ---------- */
@@ -175,6 +178,7 @@ p { margin: 0 0 1em; max-width: 68ch; text-wrap: pretty; }
 .plan-band { position: relative; overflow: hidden; isolation: isolate; }
 .plan-band__waves { position: absolute; inset: 0; z-index: -1; }
 .plan-band .plan__copy h2 { color: #fff; }
+.plan-band .plan__copy { text-shadow: 0 1px 12px var(--abyss); }
 
 /* ---------- voyages ---------- */
 .voyage__link { display: block; color: inherit; text-decoration: none; }
