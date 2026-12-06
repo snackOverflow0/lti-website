@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const P = require('./src/pages');
 const { createStore } = require('./src/store');
 const { createInvite, verifyInvite } = require('./src/tokens');
+const { handleChat } = require('./src/chat');
 
 const env = process.env;
 const PORT = Number(env.PORT || 3000);
@@ -159,6 +160,7 @@ async function route(req, res) {
 
   if (req.method === 'POST') {
     let m;
+    if (p === '/api/chat') return handleChat(req, res, { readBody, limited, env });
     if (p === '/api/inquiries') {
       if (limited(req, 'inq', 8, 3600e3)) return send(res, 429, JSON.stringify({ ok: false }), { 'Content-Type': 'application/json' });
       const b = await readBody(req);

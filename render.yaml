@@ -22,5 +22,7 @@ services:
         sync: false
       - key: REVIEWS_AUTO_PUBLISH
         value: "false"
+      - key: ANTHROPIC_API_KEY
+        sync: false
       - key: LTI_URL
         value: https://traveladvisor.pro

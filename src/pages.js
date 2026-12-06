@@ -161,6 +161,7 @@ ${body}
 </footer>
 <a class="pill to-top" href="#top">${ICON.up} Back to top</a>
 <script src="/js/site.js?v=${V}" defer></script>
+<script src="/js/chat.js?v=${V}" defer></script>
 </body>
 </html>`;
 }
